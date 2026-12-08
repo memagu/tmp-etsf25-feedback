@@ -14,7 +14,8 @@ REVIEWS = ROOT / "reviews"
 DRAFT_NAME = "ETSF25 project draft"
 
 
-SECTION_RE = re.compile(r"^[A-Z][A-Z0-9 &/,.\-]{2,48}$")
+SECTION_RE = re.compile(r"^[A-Z][A-Z0-9 &/,\.\-]{2,48}$")
+ESSAY_SECTION_RE = re.compile(r"^SECTION\s+\d+\b", re.I)
 Q_RE = re.compile(r"^(\d+)\.\s*(.*)$", re.S)
 QUOTE_RE = re.compile(r"“[^”]{1,260}”")
 
@@ -32,12 +33,18 @@ def is_rule(line: str) -> bool:
 
 def is_section(line: str) -> bool:
     stripped = line.strip()
+    if ESSAY_SECTION_RE.match(stripped) and len(stripped) <= 100:
+        return True
     return (
         len(stripped) <= 50
         and bool(SECTION_RE.match(stripped))
         and stripped.upper() == stripped
         and not Q_RE.match(stripped)
     )
+
+
+def append_line(text: str, line: str) -> str:
+    return text + ("\n" if line.lstrip().startswith(("-", "•")) else " ") + line
 
 
 def parse(path: Path):
@@ -81,7 +88,9 @@ def parse(path: Path):
                     continue
                 if is_section(candidate) or Q_RE.match(candidate):
                     break
-                if candidate.startswith(("-", "•")):
+                if candidate.lower().startswith("note:"):
+                    current.setdefault("notes", []).append(candidate)
+                elif candidate.startswith(("-", "•")):
                     current["bullets"].append(candidate.lstrip("-• ").strip())
                 elif current["bullets"]:
                     current["bullets"][-1] += " " + candidate
@@ -114,10 +123,20 @@ def parse(path: Path):
                         break
                     if is_section(candidate) or Q_RE.match(candidate):
                         break
-                    question += " " + candidate
+                    question = append_line(question, candidate)
                     i += 1
                     if candidate.endswith("?"):
                         break
+
+            # Essay questions may be followed immediately by a bullet list
+            # describing the criteria. That list belongs to the question.
+            if question.endswith("?") and i < len(lines) and lines[i].strip().startswith(("-", "•")):
+                while i < len(lines):
+                    candidate = lines[i].strip()
+                    if not candidate or not candidate.startswith(("-", "•")):
+                        break
+                    question += "\n" + candidate
+                    i += 1
 
             current_q = {"number": number, "question": question, "answers": []}
             current["questions"].append(current_q)
@@ -145,7 +164,7 @@ def parse(path: Path):
                         break
                     if candidate.lower().startswith("answer:"):
                         break
-                    answer += " " + candidate
+                    answer = append_line(answer, candidate)
                     i += 1
                 if answer:
                     current_q["answers"].append(answer)
@@ -159,7 +178,7 @@ def parse(path: Path):
                 candidate = lines[i].strip()
                 if not candidate or is_section(candidate) or Q_RE.match(candidate):
                     break
-                paragraph += " " + candidate
+                paragraph = append_line(paragraph, candidate)
                 i += 1
             current_q["answers"].append(paragraph)
             continue
@@ -176,7 +195,7 @@ def parse(path: Path):
                     or Q_RE.match(candidate)
                 ):
                     break
-                paragraph += " " + candidate
+                paragraph = append_line(paragraph, candidate)
                 i += 1
             current["paragraphs"].append(paragraph)
             continue
@@ -190,6 +209,22 @@ def inline(text: str) -> str:
     escaped = html.escape(text)
     escaped = QUOTE_RE.sub(lambda m: f'<span class="quote">{m.group(0)}</span>', escaped)
     return escaped
+
+
+def rich_text(text: str) -> str:
+    parts = []
+    for line in text.split("\n"):
+        stripped = line.strip()
+        if not stripped:
+            continue
+        bullet = stripped.startswith(("-", "•"))
+        if bullet:
+            stripped = stripped.lstrip("-• ").strip()
+        rendered = inline(stripped)
+        if bullet:
+            rendered = f'<span class="bullet">•</span>{rendered}'
+        parts.append(rendered)
+    return "<br>".join(parts)
 
 
 def slugify(text: str) -> str:
@@ -207,43 +242,119 @@ def natural_key(text: str):
     return [int(part) if part.isdigit() else part.lower() for part in re.split(r"(\d+)", text)]
 
 
-def discover_rounds():
-    rounds = []
-    for round_dir in sorted((p for p in REVIEWS.iterdir() if p.is_dir()), key=lambda p: natural_key(p.name)):
-        paths = sorted(round_dir.glob("*.txt"), key=lambda path: path.name.casefold())
+def find_pdf(directory: Path):
+    for name in ("report.pdf", "essay.pdf"):
+        candidate = directory / name
+        if candidate.exists():
+            return candidate
+    pdfs = sorted(directory.glob("*.pdf"), key=lambda path: path.name.casefold())
+    return pdfs[0] if pdfs else None
+
+
+def discover_drafts(base_dir, collection, section, section_title, route_prefix, group_prefix):
+    drafts = []
+    if not base_dir.exists():
+        return drafts
+
+    for draft_dir in sorted((p for p in base_dir.iterdir() if p.is_dir()), key=lambda p: natural_key(p.name)):
+        paths = sorted(draft_dir.glob("*.txt"), key=lambda path: path.name.casefold())
         if not paths:
             continue
-        pdf_path = round_dir / "report.pdf"
-        pdf = pdf_path if pdf_path.exists() else None
+
+        pdf = find_pdf(draft_dir)
         pdf_url = quote(pdf.relative_to(ROOT).as_posix()) if pdf else ""
         pdf_name = pdf.name if pdf else ""
+        draft_slug = slugify(draft_dir.name)
+        draft_title = display_name(draft_dir.name)
+        group = f"{group_prefix}-{draft_slug}"
         docs = []
+
         for path in paths:
+            reviewer_slug = slugify(path.stem)
             name = display_name(path.stem)
+            doc_slug = f"{draft_slug}-{reviewer_slug}" if collection == "project" else f"{group}-{reviewer_slug}"
+            context_title = draft_title if collection == "project" else f"{section_title} · {draft_title}"
             docs.append(
                 {
                     "file": path.name,
                     "path": path,
                     "relative": str(path.relative_to(ROOT)),
-                    "slug": f"{slugify(round_dir.name)}-{slugify(path.stem)}",
+                    "slug": doc_slug,
                     "tab": name,
                     "short": name.split()[0] if name else path.stem,
                     "title": f"Peer review by {name}",
-                    "note": f"Review of the {DRAFT_NAME}.",
-                    "round": slugify(round_dir.name),
-                    "round_title": display_name(round_dir.name),
+                    "note": f"Review of the {section_title} essay." if collection == "essays" else f"Review of the {DRAFT_NAME}.",
+                    "collection": collection,
+                    "section": section,
+                    "section_title": section_title,
+                    "draft": draft_slug,
+                    "draft_title": draft_title,
+                    "group": group,
+                    "route": "/".join(route_prefix + [draft_slug, reviewer_slug]),
+                    "context_title": context_title,
                     "pdf": pdf_url,
                     "pdf_name": pdf_name,
                 }
             )
-        rounds.append(
+
+        drafts.append(
             {
-                "slug": slugify(round_dir.name),
-                "title": display_name(round_dir.name),
+                "slug": draft_slug,
+                "title": draft_title,
+                "group": group,
                 "docs": docs,
+                "pdf": pdf_url,
+                "pdf_name": pdf_name,
             }
         )
-    return rounds
+
+    return drafts
+
+
+def discover_collections():
+    collections = []
+
+    project_drafts = discover_drafts(
+        REVIEWS / "project", "project", "etsf25", "ETSF25 project", ["project"], "project"
+    )
+    if project_drafts:
+        collections.append(
+            {
+                "slug": "project",
+                "title": "Project",
+                "kind": "project",
+                "sections": [{"slug": "etsf25", "title": "ETSF25 project", "drafts": project_drafts}],
+            }
+        )
+
+    essay_sections = []
+    essays_root = REVIEWS / "essays"
+    if essays_root.exists():
+        for essay_dir in sorted((p for p in essays_root.iterdir() if p.is_dir()), key=lambda p: natural_key(p.name)):
+            section_slug = slugify(essay_dir.name)
+            section_title = display_name(essay_dir.name)
+            drafts = discover_drafts(
+                essay_dir,
+                "essays",
+                section_slug,
+                section_title,
+                ["essays", section_slug],
+                f"essays-{section_slug}",
+            )
+            if drafts:
+                essay_sections.append({"slug": section_slug, "title": section_title, "drafts": drafts})
+
+    if essay_sections:
+        collections.append(
+            {
+                "slug": "essays",
+                "title": "Essays",
+                "kind": "essays",
+                "sections": essay_sections,
+            }
+        )
+
+    return collections
 
 
 def render_doc(doc, sections, index):
@@ -254,15 +365,16 @@ def render_doc(doc, sections, index):
 
     out = []
     out.append(
-        f'<section class="doc" id="doc-{slug}" data-doc="{slug}" data-round="{doc["round"]}" '
-        f'data-round-title="{html.escape(doc["round_title"], quote=True)}" '
+        f'<section class="doc" id="doc-{slug}" data-doc="{slug}" '
+        f'data-collection="{doc["collection"]}" data-section="{doc["section"]}" data-group="{doc["group"]}" '
+        f'data-route="{html.escape(doc["route"], quote=True)}" data-context-title="{html.escape(doc["context_title"], quote=True)}" '
         f'data-pdf="{html.escape(doc["pdf"], quote=True)}" data-pdf-name="{html.escape(doc["pdf_name"], quote=True)}" '
         f'role="tabpanel" aria-labelledby="tab-{slug}" hidden>'
     )
     out.append('<div class="doc-head">')
     out.append('<div class="doc-head-top">')
     out.append('<div>')
-    out.append(f'<p class="doc-kicker">{html.escape(doc["round_title"])} · Document {index:02d}</p>')
+    out.append(f'<p class="doc-kicker">{html.escape(doc["context_title"])} · Document {index:02d}</p>')
     out.append(f"<h2>{html.escape(doc['title'])}</h2>")
     out.append("</div>")
     out.append(
@@ -283,7 +395,7 @@ def render_doc(doc, sections, index):
             out.append('<div class="doc-summary">')
             out.append('<p class="summary-label">Reviewer’s summary</p>')
             for paragraph in section["paragraphs"]:
-                out.append(f'<p class="summary-text">{inline(paragraph)}</p>')
+                out.append(f'<p class="summary-text">{rich_text(paragraph)}</p>')
             out.append("</div>")
             continue
 
@@ -296,7 +408,10 @@ def render_doc(doc, sections, index):
             out.append("<ul>")
             for bullet in section["bullets"]:
                 out.append(f"<li>{inline(bullet)}</li>")
-            out.append("</ul></div>")
+            out.append("</ul>")
+            for note in section.get("notes", []):
+                out.append(f'<p class="callout-note">{inline(note)}</p>')
+            out.append("</div>")
             out.append("</section>")
             continue
 
@@ -313,7 +428,7 @@ def render_doc(doc, sections, index):
             out.append(f'<article class="qa" id="{qid}" data-q="{q["number"]}" data-search="{html.escape(search_blob, quote=True)}">')
             out.append('<div class="qa-q">')
             out.append(f'<span class="num">{q["number"]:02d}</span>')
-            out.append(f"<h3>{inline(q['question'])}</h3>")
+            out.append(f"<h3>{rich_text(q['question'])}</h3>")
             out.append(
                 '<button class="qa-hint" type="button" aria-pressed="false" '
                 f'aria-label="Mark question {q["number"]} as handled">Click to complete</button>'
@@ -322,7 +437,7 @@ def render_doc(doc, sections, index):
             if q["answers"]:
                 out.append('<div class="qa-a">')
                 for paragraph in q["answers"]:
-                    out.append(f"<p>{inline(paragraph)}</p>")
+                    out.append(f"<p>{rich_text(paragraph)}</p>")
                 out.append("</div>")
             else:
                 out.append('<div class="qa-a empty"><p>No answer written.</p></div>')
@@ -434,20 +549,29 @@ h1 em{font-style:italic;font-weight:400;color:var(--accent)}
   border-bottom:1px solid var(--line-strong);
 }
 .tabbar-inner{display:flex;align-items:stretch;justify-content:space-between;gap:18px;border-top:1px solid var(--line)}
-.round-row{display:flex;align-items:center;gap:11px;padding:9px 0 8px}
-.round-label{font-family:var(--mono);font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);flex:0 0 auto}
-.rounds{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.round-btn,.round-current{
-  font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;
-  border-radius:999px;padding:4px 10px;white-space:nowrap;
-}
-.round-btn{
-  appearance:none;border:1px solid var(--line-strong);background:none;
+.context-row{display:flex;align-items:center;gap:12px;padding:9px 0 8px;flex-wrap:wrap}
+.collection-switch{display:flex;align-items:center;gap:14px;flex:0 0 auto}
+.collection-tab{
+  appearance:none;background:none;border:0;border-bottom:2px solid transparent;
+  padding:2px 0 3px;margin:0;font-family:var(--sans);font-size:13px;font-weight:600;
   color:var(--muted);cursor:pointer;transition:.16s ease;
 }
-.round-btn:hover{color:var(--ink);border-color:var(--muted)}
-.round-btn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
-.round-current{background:var(--ink);border:1px solid var(--ink);color:var(--paper)}
+.collection-tab:hover{color:var(--ink)}
+.collection-tab[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.context-divider{width:1px;height:20px;background:var(--line-strong);flex:0 0 auto}
+.context-group{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.context-group[hidden]{display:none}
+.context-label{font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);flex:0 0 auto}
+.section-options,.draft-options-wrap{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.draft-options{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.draft-options[hidden]{display:none}
+.context-option{
+  appearance:none;border:1px solid var(--line-strong);background:none;border-radius:999px;
+  font-family:var(--sans);font-size:11px;font-weight:500;color:var(--muted);
+  padding:3px 9px;cursor:pointer;white-space:nowrap;transition:.16s ease;
+}
+.context-option:hover{color:var(--ink);border-color:var(--muted)}
+.context-option[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .round-actions{margin-left:auto;display:flex;align-items:center;gap:14px;flex:0 0 auto}
 .round-progress{font-family:var(--mono);font-size:9.5px;letter-spacing:.04em;color:var(--muted);white-space:nowrap}
 .round-progress.all-done{color:var(--green)}
@@ -493,7 +617,7 @@ h1 em{font-style:italic;font-weight:400;color:var(--accent)}
 /* Layout */
 .layout{display:grid;grid-template-columns:236px minmax(0,820px);justify-content:center;gap:clamp(32px,5vw,64px);padding:46px 0 80px;align-items:start}
 main{max-width:820px;width:100%}
-.sidebar{position:sticky;top:84px;display:flex;flex-direction:column;gap:26px}
+.sidebar{position:sticky;top:94px;display:flex;flex-direction:column;gap:26px}
 
 /* Split view with the reviewed draft */
 .pdf-pane{display:none}
@@ -648,6 +772,7 @@ body.split-view .pdf-pane{
 .qa-a{margin:13px 0 0 40px;padding-left:17px;border-left:2px solid var(--accent-wash)}
 .qa-a p{margin:0;font-size:1.01rem;line-height:1.74;color:var(--ink-soft)}
 .qa-a p + p{margin-top:.7em}
+.bullet{color:var(--gold);font-weight:600;margin-right:5px}
 .qa-a.empty p{color:var(--muted);font-style:italic}
 .quote{
   font-style:italic;
@@ -675,6 +800,7 @@ body.split-view .pdf-pane{
 .callout ul{margin:0;padding-left:18px;color:var(--ink-soft);font-size:.94rem}
 .callout li{margin:5px 0;line-height:1.55}
 .callout li::marker{color:var(--gold)}
+.callout-note{margin:9px 0 0;font-family:var(--sans);font-size:11.5px;color:var(--muted)}
 
 /* Footer + misc */
 .foot{padding:26px 0 38px;border-top:1px solid var(--line);}
@@ -712,8 +838,11 @@ body.split-view .pdf-pane{
   .layout{padding-bottom:56px}
   .doc-tab{padding:11px 9px 10px;font-size:12.5px}
   .doc-tab .tab-count{display:none}
-  .round-row{padding:7px 0 6px;gap:8px}
-  .round-btn,.round-current{font-size:9px;padding:4px 8px}
+  .context-row{padding:7px 0 6px;gap:8px}
+  .context-label{display:none}
+  .collection-tab{font-size:12px}
+  .context-option{font-size:10px;padding:3px 7px}
+  .context-divider{display:none}
   .view-switch button{padding:4px 7px;font-size:8.5px}
   .round-progress{display:none}
   .tab-label .full{display:none}
@@ -751,7 +880,11 @@ body.split-view .pdf-pane{
 JS = r"""
 const tabs = Array.from(document.querySelectorAll('.doc-tab'));
 const docs = Array.from(document.querySelectorAll('.doc'));
-const roundButtons = Array.from(document.querySelectorAll('.round-btn'));
+const collectionButtons = Array.from(document.querySelectorAll('.collection-tab'));
+const sectionPicker = document.querySelector('.section-picker');
+const sectionButtons = Array.from(document.querySelectorAll('.section-option'));
+const draftButtons = Array.from(document.querySelectorAll('.draft-option'));
+const draftGroups = Array.from(document.querySelectorAll('.draft-options'));
 const tocLists = Array.from(document.querySelectorAll('.toc-list'));
 const search = document.getElementById('search');
 const resultCount = document.getElementById('resultCount');
@@ -815,7 +948,7 @@ function updatePdf() {
       pdfFrame.src = pdf + "#view=FitH";
     }
     if (pdfName) pdfName.textContent = doc.dataset.pdfName || "Draft PDF";
-    if (pdfKicker) pdfKicker.textContent = (doc.dataset.roundTitle ? doc.dataset.roundTitle + " · " : "") + "source document";
+    if (pdfKicker) pdfKicker.textContent = (doc.dataset.contextTitle ? doc.dataset.contextTitle + " · " : "") + "source document";
     if (pdfOpen) {
       pdfOpen.href = pdf;
       pdfOpen.hidden = false;
@@ -843,14 +976,14 @@ function updateRoundProgress() {
   if (!roundProgress) return;
   const doc = activeDoc();
   if (!doc) return;
-  const roundDocs = docs.filter(item => item.dataset.round === doc.dataset.round);
+  const roundDocs = docs.filter(item => item.dataset.group === doc.dataset.group);
   const done = roundDocs.filter(item => item.classList.contains("is-complete")).length;
   roundProgress.textContent = done + " / " + roundDocs.length + " complete";
   roundProgress.classList.toggle("all-done", roundDocs.length > 0 && done === roundDocs.length);
 }
 
-function isRoundComplete(round) {
-  const roundDocs = docs.filter(item => item.dataset.round === round);
+function isRoundComplete(group) {
+  const roundDocs = docs.filter(item => item.dataset.group === group);
   return roundDocs.length > 0 && roundDocs.every(item => item.classList.contains("is-complete"));
 }
 
@@ -1005,14 +1138,29 @@ function setView(mode) {
 function setActiveDoc(slug, { scroll = false } = {}) {
   const doc = docs.find(item => item.dataset.doc === slug) || docs[0];
   if (!doc) return;
-  const round = doc.dataset.round;
+  const group = doc.dataset.group;
+  const collection = doc.dataset.collection;
+  const section = doc.dataset.section;
 
   tabs.forEach(tab => {
-    tab.hidden = tab.dataset.round !== round;
+    tab.hidden = tab.dataset.group !== group;
     tab.setAttribute('aria-selected', String(tab.dataset.target === doc.dataset.doc));
   });
-  roundButtons.forEach(button => {
-    button.setAttribute('aria-pressed', String(button.dataset.round === round));
+  collectionButtons.forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.collection === collection));
+  });
+  if (sectionPicker) {
+    sectionPicker.hidden = collection !== "essays";
+  }
+  sectionButtons.forEach(button => {
+    button.hidden = button.dataset.collection !== collection;
+    button.setAttribute('aria-pressed', String(button.dataset.collection === collection && button.dataset.section === section));
+  });
+  draftGroups.forEach(groupEl => {
+    groupEl.hidden = !(groupEl.dataset.collection === collection && groupEl.dataset.section === section);
+  });
+  draftButtons.forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.group === group));
   });
   docs.forEach(item => { item.hidden = item !== doc; });
   tocLists.forEach(list => { list.hidden = list.dataset.doc !== doc.dataset.doc; });
@@ -1023,7 +1171,7 @@ function setActiveDoc(slug, { scroll = false } = {}) {
   applySearch();
   if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
   updateActiveSection();
-  try { history.replaceState(null, '', '#' + doc.dataset.doc); } catch (e) {}
+  try { history.replaceState(null, '', '#' + doc.dataset.route); } catch (e) {}
 }
 
 function updateActiveSection() {
@@ -1048,10 +1196,24 @@ tabs.forEach(tab => {
   tab.addEventListener('click', () => setActiveDoc(tab.dataset.target, { scroll: true }));
 });
 
-roundButtons.forEach(button => {
+collectionButtons.forEach(button => {
   button.addEventListener('click', () => {
-    const first = tabs.find(tab => tab.dataset.round === button.dataset.round);
-    if (first) setActiveDoc(first.dataset.target, { scroll: true });
+    const first = docs.find(item => item.dataset.collection === button.dataset.collection);
+    if (first) setActiveDoc(first.dataset.doc, { scroll: true });
+  });
+});
+
+sectionButtons.forEach(button => {
+  button.addEventListener('click', () => {
+    const first = docs.find(item => item.dataset.collection === button.dataset.collection && item.dataset.section === button.dataset.section);
+    if (first) setActiveDoc(first.dataset.doc, { scroll: true });
+  });
+});
+
+draftButtons.forEach(button => {
+  button.addEventListener('click', () => {
+    const first = docs.find(item => item.dataset.group === button.dataset.group);
+    if (first) setActiveDoc(first.dataset.doc, { scroll: true });
   });
 });
 
@@ -1073,7 +1235,7 @@ docs.forEach(doc => {
       const key = questionKey(doc.dataset.doc, card.dataset.q);
       const marking = !handled[key];
       const wasDocComplete = doc.classList.contains("is-complete");
-      const wasRoundComplete = isRoundComplete(doc.dataset.round);
+      const wasRoundComplete = isRoundComplete(doc.dataset.group);
 
       if (marking) handled[key] = true;
       else delete handled[key];
@@ -1082,7 +1244,7 @@ docs.forEach(doc => {
 
       if (marking && !reduceMotion) {
         const justCompleted = doc.classList.contains("is-complete") && !wasDocComplete;
-        const roundJustCompleted = justCompleted && isRoundComplete(doc.dataset.round) && !wasRoundComplete;
+        const roundJustCompleted = justCompleted && isRoundComplete(doc.dataset.group) && !wasRoundComplete;
 
         card.classList.remove("just-completed");
         void card.offsetWidth;
@@ -1110,6 +1272,15 @@ docs.forEach(doc => {
       }
     });
   });
+});
+
+window.addEventListener("hashchange", () => {
+  let route = (location.hash || "").replace("#", "");
+  try { route = decodeURIComponent(route); } catch (e) {}
+  const doc = docs.find(item => item.dataset.route === route) || docs.find(item => item.dataset.doc === route);
+  if (!doc) return;
+  const current = activeDoc();
+  if (!current || current.dataset.doc !== doc.dataset.doc) setActiveDoc(doc.dataset.doc);
 });
 
 window.addEventListener("storage", event => {
@@ -1163,9 +1334,11 @@ window.addEventListener('resize', onScroll);
 toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 document.querySelector('.print-btn').addEventListener('click', () => window.print());
 
-const initial = (location.hash || '').replace('#', '');
-const initialTab = tabs.find(tab => tab.dataset.target === initial);
-setActiveDoc(initialTab ? initial : tabs[0].dataset.target);
+const rawInitial = (location.hash || '').replace('#', '');
+let initial = rawInitial;
+try { initial = decodeURIComponent(rawInitial); } catch (e) {}
+const initialDoc = docs.find(doc => doc.dataset.route === initial) || docs.find(doc => doc.dataset.doc === initial);
+setActiveDoc(initialDoc ? initialDoc.dataset.doc : docs[0].dataset.doc);
 applyHandled();
 syncView();
 onScroll();
@@ -1181,9 +1354,9 @@ def review_body(sections):
 
 
 def main():
-    rounds = discover_rounds()
-    if not rounds:
-        raise SystemExit(f"No review rounds with .txt files found in {REVIEWS}")
+    collections = discover_collections()
+    if not collections:
+        raise SystemExit(f"No reviews found under {REVIEWS}")
 
     docs_html = []
     tocs_html = []
@@ -1191,34 +1364,42 @@ def main():
     all_questions = 0
     all_words = 0
 
-    for round_data in rounds:
-        seen_bodies = {}
-        for index, doc in enumerate(round_data["docs"], start=1):
-            sections = parse(doc["path"])
-            body = review_body(sections)
-            if body in seen_bodies:
-                print(
-                    f"warning: {doc['relative']} has the same answers as {seen_bodies[body]}",
-                    file=sys.stderr,
-                )
-            else:
-                seen_bodies[body] = doc["relative"]
+    for collection in collections:
+        for section in collection["sections"]:
+            for draft in section["drafts"]:
+                seen_bodies = {}
+                for index, doc in enumerate(draft["docs"], start=1):
+                    sections = parse(doc["path"])
+                    body = review_body(sections)
+                    if body in seen_bodies:
+                        print(
+                            f"warning: {doc['relative']} has the same answers as {seen_bodies[body]}",
+                            file=sys.stderr,
+                        )
+                    else:
+                        seen_bodies[body] = doc["relative"]
 
-            html_doc, questions, words = render_doc(doc, sections, index)
-            doc["index"] = index
-            doc["count"] = len(questions)
-            docs_html.append(html_doc)
-            tocs_html.append(render_toc(doc, sections))
-            all_questions += len(questions)
-            all_words += words
-            all_docs.append(doc)
+                    html_doc, questions, words = render_doc(doc, sections, index)
+                    doc["index"] = index
+                    doc["count"] = len(questions)
+                    docs_html.append(html_doc)
+                    tocs_html.append(render_toc(doc, sections))
+                    all_questions += len(questions)
+                    all_words += words
+                    all_docs.append(doc)
+
+    if not all_docs:
+        raise SystemExit(f"No review files found under {REVIEWS}")
+
+    first_group = all_docs[0]["group"]
 
     tabs_html = "\n".join(
         (
             f'<button class="doc-tab" id="tab-{doc["slug"]}" role="tab" '
             f'aria-controls="doc-{doc["slug"]}" aria-selected="false" '
-            f'data-target="{doc["slug"]}" data-round="{doc["round"]}"'
-            + (" hidden" if doc["round"] != rounds[0]["slug"] else "")
+            f'data-target="{doc["slug"]}" data-group="{doc["group"]}" '
+            f'data-route="{html.escape(doc["route"], quote=True)}"'
+            + (" hidden" if doc["group"] != first_group else "")
             + ">"
             f'<span class="tab-num">{doc["index"]:02d}</span>'
             f'<span class="tab-label"><span class="full">{html.escape(doc["tab"])}</span>'
@@ -1229,19 +1410,60 @@ def main():
         for doc in all_docs
     )
 
-    if len(rounds) > 1:
-        round_buttons = "".join(
-            f'<button class="round-btn" type="button" data-round="{round_data["slug"]}" '
-            f'aria-pressed="{str(i == 0).lower()}">{html.escape(round_data["title"])}</button>'
-            for i, round_data in enumerate(rounds)
-        )
-        round_controls = round_buttons
-    else:
-        round_controls = f'<span class="round-current">{html.escape(rounds[0]["title"])}</span>'
+    collection_buttons = "".join(
+        f'<button class="collection-tab" type="button" data-collection="{collection["slug"]}" '
+        f'aria-pressed="{str(i == 0).lower()}">{html.escape(collection["title"])}</button>'
+        for i, collection in enumerate(collections)
+    )
 
-    round_switcher = (
-        '<span class="round-label">Review round</span>'
-        f'<div class="rounds" role="group" aria-label="Review rounds">{round_controls}</div>'
+    essay_sections = [
+        section
+        for collection in collections
+        if collection["slug"] == "essays"
+        for section in collection["sections"]
+    ]
+    if essay_sections:
+        section_buttons = "".join(
+            f'<button class="context-option section-option" type="button" '
+            f'data-collection="essays" data-section="{section["slug"]}" aria-pressed="false">'
+            f'{html.escape(section["title"])}</button>'
+            for section in essay_sections
+        )
+        section_picker = (
+            '<div class="context-group section-picker" data-collection="essays" hidden>'
+            '<span class="context-label">Essay</span>'
+            f'<div class="section-options">{section_buttons}</div>'
+            "</div>"
+        )
+    else:
+        section_picker = ""
+
+    draft_groups = []
+    for collection in collections:
+        for section in collection["sections"]:
+            draft_buttons = "".join(
+                f'<button class="context-option draft-option" type="button" '
+                f'data-group="{draft["group"]}" data-collection="{collection["slug"]}" '
+                f'data-section="{section["slug"]}" '
+                f'aria-pressed="{str(draft["group"] == first_group).lower()}">'
+                f'{html.escape(draft["title"])}</button>'
+                for draft in section["drafts"]
+            )
+            hidden = "" if any(draft["group"] == first_group for draft in section["drafts"]) else " hidden"
+            draft_groups.append(
+                f'<div class="draft-options" data-collection="{collection["slug"]}" '
+                f'data-section="{section["slug"]}"{hidden}>{draft_buttons}</div>'
+            )
+
+    navigation_controls = (
+        '<div class="collection-switch" role="group" aria-label="Collection">'
+        f"{collection_buttons}</div>"
+        '<span class="context-divider" aria-hidden="true"></span>'
+        f"{section_picker}"
+        '<div class="context-group draft-picker">'
+        '<span class="context-label">Draft</span>'
+        f'<div class="draft-options-wrap">{"".join(draft_groups)}</div>'
+        "</div>"
     )
 
     initial_pdf_doc = next((doc for doc in all_docs if doc["pdf"]), None)
@@ -1259,7 +1481,7 @@ def main():
         pdf_pane_html = f'''<aside class="pdf-pane" id="pdfPane" aria-label="Draft PDF">
     <div class="pdf-head">
       <div>
-        <p class="pdf-kicker" id="pdfKicker">{html.escape(initial_pdf_doc["round_title"])} · source document</p>
+        <p class="pdf-kicker" id="pdfKicker">{html.escape(initial_pdf_doc["context_title"])} · source document</p>
         <p class="pdf-name" id="pdfName">{html.escape(initial_pdf_doc["pdf_name"])}</p>
       </div>
       <a class="pdf-open" id="pdfOpen" href="{initial_pdf_doc["pdf"]}" target="_blank" rel="noopener">Open PDF
@@ -1288,11 +1510,11 @@ def main():
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>ETSF25 · Peer reviews</title>
-<meta name="description" content="Peer-review documents for the ETSF25 project draft, formatted for reading.">
+<meta name="description" content="Peer reviews for the ETSF25 project and essay drafts, formatted for reading.">
 <meta name="theme-color" content="#f2ecdf">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta property="og:title" content="ETSF25 · Peer reviews">
-<meta property="og:description" content="Peer-review documents for the ETSF25 project draft, formatted for reading.">
+<meta property="og:description" content="Peer reviews for the ETSF25 project and essay drafts, formatted for reading.">
 <meta property="og:type" content="website">
 <style>"""
     )
@@ -1313,13 +1535,13 @@ def main():
         + """<div class="progress" id="progress"></div>
 <header class="masthead">
   <div class="wrap">
-    <p class="kicker"><span class="dot"></span>ETSF25 · Project draft 1</p>
+    <p class="kicker"><span class="dot"></span>ETSF25 · Draft feedback</p>
     <h1>Peer reviews,<br><em>set to read.</em></h1>
-    <p class="lede">Written feedback on the ETSF25 project draft, lifted out of plain text and laid out question by question.</p>
+    <p class="lede">Written feedback on the ETSF25 project and essay drafts, lifted out of plain text and laid out question by question.</p>
     <div class="chips">
       <span class="chip accent">"""
         + str(len(all_docs))
-        + """ files</span>
+        + """ reviews</span>
       <span class="chip">"""
         + str(all_questions)
         + """ questions</span>
@@ -1333,9 +1555,9 @@ def main():
 
 <div class="tabbar">
   <div class="wrap">
-    <div class="round-row">
+    <div class="context-row">
       """
-        + round_switcher
+        + navigation_controls
         + """
       <div class="round-actions">
         <span class="round-progress" id="roundProgress" aria-live="polite"></span>
@@ -1345,7 +1567,7 @@ def main():
       </div>
     </div>
     <div class="tabbar-inner">
-      <div class="tabs" role="tablist" aria-label="Reviews in this round">
+      <div class="tabs" role="tablist" aria-label="Reviews in this draft">
         """
         + tabs_html
         + """
@@ -1389,7 +1611,7 @@ def main():
     <p>Source files: """
         + source_list
         + """.<br>
-    Compiled 18 November 2026. <kbd>/</kbd> to search, <kbd>Esc</kbd> to clear.</p>
+    Compiled 8 December 2026. <kbd>/</kbd> to search, <kbd>Esc</kbd> to clear.</p>
   </div>
 </footer>
 

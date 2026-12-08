@@ -1,0 +1,62 @@
+Looks good, promising. Well structured. Figure a bit unreadable. More peer reviewed references and non google/independent sources.
+---
+INSTRUCTIONS:
+- Skim read the assigned report
+- Consider the criteria & questions below
+- Write constructive assessment and feedback for each question, e.g. what is good, what is missing / hard to understand, what can be improved.
+Note: The relevant grading criteria is given within []
+
+OVERALL
+1. How well is the IEEE template used; 2 columns, correct formatting (layout and fonts) of page, title, author list, abstract, keywords, headings, paragraphs, reference notation etc.? For example, do all table and figures have a number and a legend text, and are referenced in the text. Are references to literature referred to by [n] in the text? [Form - format & language, scientific references]
+
+	The format is used and followed. Figure is numbered and has a description, it is not referenced in text.
+
+2. Does the report contain, at least an outline of all parts? What parts are missing, are especially good/weak?
+- Title and authors including group name
+- Abstract
+- Introduction (incl OSS and business ecosystem description with figure)
+- Business aspects (skeleton draft ONLY! of business and revenue model incl customer segments, value proposition and channels)
+- Legal aspects (an initial list of involved OSS licences and peer-reviewed references)
+- Ethical aspects (an initial list of peer-reviewed references)
+- References
+- [For 2-person essays] Contribution statement that conveys who has done what and how many hour each person has worked on the assignment
+
+	All parts needed from draft 1 are included, Ethical Aspects does not have an initial list but was not needed. Also marked as todo. Skeleton draft has lots of bulleted lists.
+
+SECTION 1 - Introduction and Ecosystem - Full draft
+3. Which territory and niche are used in the opening paragraph? How well does the territory connect to the intended reader? How well does the niche introduce the main topic of the essay? Can you grasp what the essay is about by just reading the opening paragraph - how come / why not? [Form - structure & flow]
+
+	Territory: Smartphones
+	Niche: Operating system Android
+	Territory is something we are all apart of and Android is a big player. The opening paragraph however does not make it clear the essay will be investigating oss, business, legal and ethics.
+
+4. Consider the description of the analysed system/service in the Introduction. Does the text help the reader grasp the purpose and context of the system/service, or do you need to google? [Content - OSS & Ecosystem]
+
+	The reader is assumed to have prior knowledge of the system. Some concepts should probably be more properly explained.
+
+5. Is a distinct system/service analysed and described in relationship to the company behind the system/service? For example, Gmail vs the company Google, or the Spotify service vs. Spotify the company behind the service. Companies should be described as actors in the business ecosystem around the system/service. [Content - OSS & ecosystem]
+
+	Yes we are focused on Android and not Google behind it.
+
+6. Consider the description of the Open source software (OSS) used and the business ecosystem context. How well does the description and the figure convey an understandable overview of all the main actors of the business ecosystem?  (The focus should be on the business and organisational actors, rather than on technical details and interfaces.) [Content - OSS & Ecosystem.]
+
+	Figure includes relevant actors however it is badly readable even in the appendix you need to zoom in extra. Small text and high number of connections. Some nodes focus on software/technical details.
+
+SECTION 2 - Business Aspects – skeleton draft (only!)
+7. Is the (future) structure of the section conveyed, i.e. paragraphs and topics of these, without containing full (flowing) text? Are the main aspects of the business and revenue model covered, i.e. customer segments, value proposition, and channels? What is missing? (A skeleton draft enables quickly scanning and providing feedback on the structure and content.) [Content – Business]
+
+	Nice skeleton draft with many bullet points, small overlap in customer/consumers. Revenue should probably be separated by direct/indirect as some points are through Google's broader ecosystem. Authors have some unfinished placeholders that will be resolved in future drafts.
+
+REFERENCES
+
+8. For each of the content areas (OSS&Eco, Business, Legal, Ethical, how many and what type of references are included, peer-reviewed and/or others? At least one per content area? [Form - scientific references]
+
+	1 Peer-reviewed reference. Currently 2 references per area.
+
+9. Read the reference list and assess the trustworthiness of the references used. Is this possible without accessing any links/URLS - why / why not? In particular, consider what information is provided regarding publication forum in the reference list. [Form - scientific references]
+
+	Its possible to assess trustworthiness because most references identify org/authors. Google references are appropriate when describing their policies/licenses/fees. But should probably not be used to analyse their business practices.
+
+10. Consider the references given with URLs. How many of these are correctly denoted and require a URL in the reference list? Which references can be denoted without a URL, by providing information on its publication forum instead, such as journal, conference, newspaper etc.? [Form - scientific references]
+
+	All are correctly denoted. ref 3 uses academic info instead properly.

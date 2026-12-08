@@ -1,6 +1,6 @@
 # ETSF25 peer reviews
 
-A single-page, self-contained reading edition of the peer reviews for the ETSF25 project draft. Built as a static site with no dependencies or build step required to serve it.
+A single-page, self-contained reading edition of peer feedback for the ETSF25 project and essay drafts. Built as a static site with no dependencies or build step required to serve it.
 
 **Live site:** <https://feedback.memagu.com/>
 
@@ -13,29 +13,47 @@ A single-page, self-contained reading edition of the peer reviews for the ETSF25
 | `index.html` | The generated site — complete, self-contained, and ready to serve |
 | `favicon.svg` | Site icon |
 | `build_page.py` | Generator that turns the review files into `index.html` |
-| `reviews/draft-1/report.pdf` | The reviewed draft, shown beside the comments |
-| `reviews/draft-1/aksel-sjögärd.txt` | Peer review by Aksel Sjögärd |
-| `reviews/draft-1/alexander-sörensen-ristinmaa.txt` | Peer review by Alexander Sörensen Ristinmaa |
-| `reviews/draft-1/johannes-persson.txt` | Peer review by Johannes Persson |
-| `reviews/draft-1/maxwell-kav.txt` | Peer review by Maxwell Kav |
-| `reviews/draft-1/valdemar-rasmusson.txt` | Peer review by Valdemar Rasmusson |
-| `reviews/draft-1/viktor-lindström.txt` | Peer review by Viktor Lindström |
+| `reviews/project/draft-1/report.pdf` | The reviewed project draft, shown beside the comments |
+| `reviews/project/draft-1/aksel-sjögärd.txt` | Project review by Aksel Sjögärd |
+| `reviews/project/draft-1/alexander-sörensen-ristinmaa.txt` | Project review by Alexander Sörensen Ristinmaa |
+| `reviews/project/draft-1/johannes-persson.txt` | Project review by Johannes Persson |
+| `reviews/project/draft-1/maxwell-kav.txt` | Project review by Maxwell Kav |
+| `reviews/project/draft-1/valdemar-rasmusson.txt` | Project review by Valdemar Rasmusson |
+| `reviews/project/draft-1/viktor-lindström.txt` | Project review by Viktor Lindström |
+| `reviews/essays/android/draft-1/essay.pdf` | The reviewed Android essay |
+| `reviews/essays/android/draft-1/annie-predel.txt` | Essay review by Annie Predel |
+| `reviews/essays/android/draft-1/mattias-lorin.txt` | Essay review by Mattias Lorin |
 | `AGENTS.md` | Repository context and conventions for coding agents |
 | `.nojekyll` | Tells GitHub Pages to serve the files as-is |
 
-The page includes tabs for each file, section navigation, full-text search (`/`), a reading-progress bar, and print / PDF styling. The reviewed draft is displayed in a split view beside the comments. Click anywhere on a question card (or the “Click to complete” hint) to mark it handled; it gets a green tint, and clicking again reopens it. A review is marked complete automatically once all its questions are handled. Per-question state is stored in the browser (`localStorage`) on that device, with a per-round progress count.
+## Navigation and behavior
 
-Review rounds live in subdirectories of `reviews/` (for example `reviews/draft-1/`, `reviews/draft-2/`). Each round folder contains the reviewed draft as `report.pdf` plus one `.txt` file per reviewer. Each `.txt` file becomes a reviewer tab, named from its filename and ordered alphabetically. The active round is shown above the reviewer tabs; when more than one round exists, the round buttons switch between them.
+- Top switch: **Project / Essays**
+- Essays have an **essay picker** (`Android`) and a **draft picker** (`Draft 1`)
+- Reviewer tabs sit below the active essay/draft or project draft
+- Every view has a linkable hash, e.g. `#project/draft-1/johannes-persson` or `#essays/android/draft-1/annie-predel`
+- **Read / Compare** toggles the PDF split view; mobile defaults to Read
+- Click anywhere on a question card to mark it handled; reviews complete automatically when all questions are handled
+- Completion is stored per question in the browser (`localStorage`) on that device
 
-## Regenerate the page
+## Adding or editing reviews
 
-After editing a review file, or adding a new round:
+Project drafts live under `reviews/project/<draft>/`. Essays live under `reviews/essays/<essay>/<draft>/`.
+
+Each draft folder contains:
+
+- one reviewed PDF (`report.pdf` or `essay.pdf` is preferred; otherwise the first PDF is used);
+- one `.txt` file per reviewer.
+
+The filename becomes the reviewer name (hyphens → spaces, title-cased), and the draft folder name becomes the draft label.
+
+After editing or adding files:
 
 ```sh
 python3 build_page.py
 ```
 
-If two reviews in the same round have identical answers, the build prints a warning naming both files so accidental copies can be caught before publishing.
+If two reviews in the same draft have identical question + answer bodies, the build prints a warning naming both files.
 
 The script uses only the Python standard library. The generated `index.html` embeds all CSS and JavaScript, so it also works when opened directly from disk.
 
@@ -58,8 +76,8 @@ GitHub Pages rebuilds automatically. No GitHub Actions workflow is required, and
 
 ## Notes
 
-- Each review opens with a short overall comment, separated from the numbered criteria by `---`. The generator renders that opening as the summary block at the top of the document.
+- Each review opens with a short overall comment, separated from the numbered criteria by `---`. The generator renders that opening as the summary block.
+- Essay questions can use `SECTION 1 …` headings and bullet lists in the prompt or answer; the generator preserves these through the parser and the reading view.
 - All document text is presented unchanged. Only the layout, typography, navigation, and local completion tracking were added.
-- Completing a review triggers a small confetti celebration; completing every review in the round triggers a larger one. Confetti is skipped when the browser requests reduced motion.
+- Completing a review triggers a small confetti celebration; completing every review in the active draft triggers a larger one. Confetti is skipped when the browser requests reduced motion.
 - Question handling and review completion are per browser and per device — there is no backend, account, or shared state.
-- To add another round, create `reviews/draft-2/`, add `report.pdf` and the reviewer `.txt` files, then run `python3 build_page.py`.

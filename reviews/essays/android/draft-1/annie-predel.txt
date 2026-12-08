@@ -1,0 +1,81 @@
+Overall a good start to Draft 1, it contains all the strictly required parts and uses a IEEE-style template (even though it is typst). However, there are some things you need to fix:
+
+- Rewrite the abstract so it states the essay's question and findings.
+- Expand the introduction/ecosystem, cut the repeated claims about size (size isn't everything) and that the ecosystem is "well understood". Explain the ecosystem.
+- Correct the Kotlin claim, as it is a supported Android lanugage, not "lingua franca". Most of the existing android code is Java.
+- Reference figure 1 in the text, explain its parts, relationships, enlarge the text and use distinct colors.
+- Add at least one peer reviewed source for all remaining sections.
+- Fix the language errors as listed in the .txt file
+- Complete the contribution statement with exact tasks.
+
+Good Luck!
+---
+OVERALL
+1. How well is the IEEE template used; 2 columns, correct formatting (layout and fonts) of page, title, author list, abstract, keywords, headings, paragraphs, reference notation etc? For example, do all table and figures have a number and a legend text, and are referenced in the text. Are references to literature referred to by [n] in the text? [Form - format & language, scientific references]
+
+The IEEE-style two-column layout is recognizable and mostly consistent. The main formatting problems are:
+
+- Fig. 1 is numbered and captioned but never mentioned in the text. Appendix B repeats the same diagram without a number or caption. Every figure must be numbered, captioned, and referenced.
+- The PDF metadata shows Typst rather than the IEEE LaTeX template. The visual result is close, but it is not the actual template.
+- Language errors: "pervasive use and ubiquity" (redundant, synonyms), "very unique" ("unique" is absolute), "it's license" (should be "its"), "code ownershop", "purchaces", "inital", "Google own trademarks", and the "The current understanding [...] matters is limited [...]".
+- "Predatory Licensing" is an Index Term but is never discussed.
+
+2. Does the report contain, at least an outline of all parts? What parts are missing, are especially good/weak?
+- Title and authors including group name
+- Abstract
+- Introduction (incl OSS and business ecosystem description with figure)
+- Business aspects (skeleton draft ONLY! of business and revenue model incl customer segments, value proposition and channels)
+- Legal aspects (an initial list of involved OSS licences and peer-reviewed references)
+- Ethical aspects (an initial list of peer-reviewed references)
+- References
+- [For 2-person essays] Contribution statement that conveys who has done what and how many hour each person has worked on the assignment
+
+All required parts are present at least in outline: title, authors and group, Abstract, Index Terms, Section I, Section II skeleton, Section III licence list, Section IV placeholder, References, and a two-person Contribution Statement.
+
+The strongest parts are the breadth of actors in Section I and the clear skeleton structure in Section II. The weakest are the Abstract, which states no findings, Section III, which has no peer-reviewed references and the Contribution Statement, which is vague and has an incomplete bullet ("2h Research sources and"). Add more peer-reviewed support in Sections II and III.
+
+SECTION 1 - Introduction and Ecosystem - Full draft
+3. Which territory and niche are used in the opening paragraph? How well does the territory connect to the intended reader? How well does the niche introduce the main topic of the essay? Can you grasp what the essay is about by just reading the opening paragraph - how come / why not? [Form - structure & flow]
+
+The territory is the ubiquity of the smartphone in modern society, the niche is Android as the dominant mobile operating system., supported by the 74% sales share and 64% HTTP request figures. The territory is familiar and connects to the average reader, and the statistics give the niche a concrete anchor. But the opening does not yet introduce the essay's actual topic: the business ecosystem around Android and its ""hybrid" ecosystem". A reader only learns that Android is big, not why its business model is worth analysing. The second paragraph then asserts that the ecosystem is "well understood" and relevant because it is vast, which is circular and unsupported. The size claim is repeated three times ("vast", "gargantuan", "sheer vastness"), so it adds volume without analysis. The third paragraph does approach the subject but at a surface level.
+
+4. Consider the description of the analysed system/service in the Introduction. Does the text help the reader grasp the purpose and context of the system/service, or do you need to google? [Content - OSS & Ecosystem]
+
+The Introduction names Android, Google, Kotlin, and the Play Store, and the figure adds AOSP, OEMs, and other actors, but the text does not explain how these pieces fit together. AOSP, GMS, CLA, and OEM appear without definition, and the ""hybrid" ecosystem" idea is introduced but not explained. The text says the ecosystem is "well understood" but never describes its structure or value flows. It also does not distinguish Android the operating system, AOSP the open-source project, Google Mobile Services, and the Play Store. The figure suggests relationships but they're not explained.
+
+5. Is a distinct system/service analysed and described in relationship to the company behind the system/service? For example, gMail vs the company Google, or the Spotify service vs. Spotify the company behind the service. Companies should be described as actors in the business ecosystem around the system/service. [Content - OSS & ecosystem]
+
+Yes. The essay analyses Android as the system and Google as the company behind it, and the draft and its figure go beyond that pair by naming OEMs, Huawei/OpenHarmony, Amazon Fire OS, LineageOS, GrapheneOS (GrapheneOS mentioned chat let's gooo), carriers, app developers, and end users. Very good! The distinction is blurred in places: Google is called the "core developers of the Android operating system", which understates the AOSP community. "The Kotlin Project" is not a company in the same sense as Google, JetBrains is the relevant company; "Play Store players contribute" is unclear what is meant. The text also does not explain Google's dual role as coordinator of open AOSP and owner of proprietary GMS and the Play Store.
+
+6. Consider the description of the Open source software (OSS) used and the business ecosystem context. How well does the description and the figure convey an understandable overview of all the main actors of the business ecosystem? (The focus should be on the business and organisational actors, rather than on technical details and interfaces.) [Content - OSS & Ecosystem.]
+
+The figure has good breadth: it includes the Linux kernel community, AOSP, Google, OEMs, carriers, app developers, Huawei/OpenHarmony, Amazon Fire OS, LineageOS, GrapheneOS, and end users. It however does not yet convey an understandable overview. First, it is never referenced in the text and none of its parts are explained. Second, it is hard to read, as many text labels are too small, lines overlap text, and everything is the same blue/lavender color, so it is difficult to track which line goes where. Third, it mixes business actors with technical details (kernel, Apache 2.0, GPLv2, CLAs). Appendix B repeats the same diagram larger but without a figure number or caption, and the text remains small.
+
+SECTION 2 - Business Aspects - skeleton draft (only!)
+7. Is the (future) structure of the section conveyed, i.e. paragraphs and topics of these, without containing full (flowing) text? Are the main aspects of the business and revenue model covered, i.e. customer segments, value proposition, and channels? What is missing? (A skeleton draft enables quickly scanning and providing feedback on the structure and content.) [Content - Business]
+
+The skeleton structure is clear and covers the required aspects: Customer segments, Value proposition, Channels (marketing and distribution), and a Revenue model with revenue streams. The content is still generic and sometimes inaccurate:
+
+- Customer segments overlap. "Everyone that is in the market for a smartphone", "Consumers seeking affordability and customization [...]", and "Emerging markets" are not mutually exclusive, and there is no prioritization.
+- Value proposition mixes customer value with vague labels. "Innovation" is not a value proposition and "Security" duplicates "Open source (security + transparency)".
+- The revenue model mixes streams with business lines and strategy. "Licensing fees" is questionable because Android and AOSP are free. "Loss leader for other google products" is a strategy, not a stream.
+- [4] is a standalone line rather than attached to a specific claim, and it is a blog, not a peer reviewed source.
+
+REFERENCES
+8. For each of the content areas (OSS&Eco, Business, Legal, Ethical, how many and what type of references are included, peer-reviewed and/or others? At least one per content area? [Form - scientific references]
+
+- OSS and ecosystem: [1], [2], [3], [6], [7]. One peer-reviewed ([3], Journal of Open Innovation); the rest are industry, web data, and Google documentation. This is the best-covered area, but [3] is cited only once, in a single sentence.
+- Business: [4] and [5]. Neither is peer-reviewed. [4] is a blog and [5] is Google's fee documentation. [1] and [2] could support market size but are not used in Section II.
+- Legal: [6] and [7]. (haha) Neither is peer-reviewed, both are Google documentation. The bare Finn URL is not a numbered reference and is not cited.
+
+
+The requirement of at least one reference per area is not met for sections II and III. The draft has only one peer-reviewed in total.
+
+9. Read the reference list and assess the trustworthiness of the references used. Is this possible without accessing any links/URLS - why / why not? In particular, consider what information is provided regarding publication forum in the reference list. [Form - scientific references]
+
+Only [3] can be assessed properly without opening a link: it gives the journal, volume, issue, page, year, and DOI, so the publication forum and peer-review status are visible. The other six references do not provide enough information for that. [1] names Counterpoint Research but not the report title, date, or series, [2] names Cloudflare but only "Adoption & Usage" as the title, [4] names G. Cuofano and FourWeekMBA, a blog. [5], [6], and [7] are Google documentation, authoritative for Google's own policies. Without the URLs, a reader can identify the organizations but cannot verify the specific documents or judge their reliability, which is acceptable given the circumstances.
+
+10. Consider the references given with URLs. How many of these are correctly denoted and require a URL in the reference list? Which references can be denoted without a URL, by providing information on its publication forum instead, such as journal, conference, newspaper etc? [Form - scientific references]
+
+Six references include URLs: [1], [2], [4], [5], [6], and [7]. [3] is the only reference correctly denoted without a URL, using journal details and a DOI. The six URL entries are in IEEE form (author, title, access date, [Online], Available). [1] could be cited as a market research report with a publisher and date, without a URL, if the underlying report is identifiable. [2] is a live dashboard and needs the URL. [4] is a blog post and needs the URL. [5], [6], and [7] are vendor documentation and need the URL.
+

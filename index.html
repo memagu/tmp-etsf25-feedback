@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>ETSF25 · Peer reviews</title>
-<meta name="description" content="Peer-review documents for the ETSF25 project draft, formatted for reading.">
+<meta name="description" content="Peer reviews for the ETSF25 project and essay drafts, formatted for reading.">
 <meta name="theme-color" content="#f2ecdf">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta property="og:title" content="ETSF25 · Peer reviews">
-<meta property="og:description" content="Peer-review documents for the ETSF25 project draft, formatted for reading.">
+<meta property="og:description" content="Peer reviews for the ETSF25 project and essay drafts, formatted for reading.">
 <meta property="og:type" content="website">
 <style>
 :root{
@@ -95,20 +95,29 @@ h1 em{font-style:italic;font-weight:400;color:var(--accent)}
   border-bottom:1px solid var(--line-strong);
 }
 .tabbar-inner{display:flex;align-items:stretch;justify-content:space-between;gap:18px;border-top:1px solid var(--line)}
-.round-row{display:flex;align-items:center;gap:11px;padding:9px 0 8px}
-.round-label{font-family:var(--mono);font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);flex:0 0 auto}
-.rounds{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.round-btn,.round-current{
-  font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;
-  border-radius:999px;padding:4px 10px;white-space:nowrap;
-}
-.round-btn{
-  appearance:none;border:1px solid var(--line-strong);background:none;
+.context-row{display:flex;align-items:center;gap:12px;padding:9px 0 8px;flex-wrap:wrap}
+.collection-switch{display:flex;align-items:center;gap:14px;flex:0 0 auto}
+.collection-tab{
+  appearance:none;background:none;border:0;border-bottom:2px solid transparent;
+  padding:2px 0 3px;margin:0;font-family:var(--sans);font-size:13px;font-weight:600;
   color:var(--muted);cursor:pointer;transition:.16s ease;
 }
-.round-btn:hover{color:var(--ink);border-color:var(--muted)}
-.round-btn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
-.round-current{background:var(--ink);border:1px solid var(--ink);color:var(--paper)}
+.collection-tab:hover{color:var(--ink)}
+.collection-tab[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.context-divider{width:1px;height:20px;background:var(--line-strong);flex:0 0 auto}
+.context-group{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.context-group[hidden]{display:none}
+.context-label{font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);flex:0 0 auto}
+.section-options,.draft-options-wrap{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.draft-options{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.draft-options[hidden]{display:none}
+.context-option{
+  appearance:none;border:1px solid var(--line-strong);background:none;border-radius:999px;
+  font-family:var(--sans);font-size:11px;font-weight:500;color:var(--muted);
+  padding:3px 9px;cursor:pointer;white-space:nowrap;transition:.16s ease;
+}
+.context-option:hover{color:var(--ink);border-color:var(--muted)}
+.context-option[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .round-actions{margin-left:auto;display:flex;align-items:center;gap:14px;flex:0 0 auto}
 .round-progress{font-family:var(--mono);font-size:9.5px;letter-spacing:.04em;color:var(--muted);white-space:nowrap}
 .round-progress.all-done{color:var(--green)}
@@ -154,7 +163,7 @@ h1 em{font-style:italic;font-weight:400;color:var(--accent)}
 /* Layout */
 .layout{display:grid;grid-template-columns:236px minmax(0,820px);justify-content:center;gap:clamp(32px,5vw,64px);padding:46px 0 80px;align-items:start}
 main{max-width:820px;width:100%}
-.sidebar{position:sticky;top:84px;display:flex;flex-direction:column;gap:26px}
+.sidebar{position:sticky;top:94px;display:flex;flex-direction:column;gap:26px}
 
 /* Split view with the reviewed draft */
 .pdf-pane{display:none}
@@ -309,6 +318,7 @@ body.split-view .pdf-pane{
 .qa-a{margin:13px 0 0 40px;padding-left:17px;border-left:2px solid var(--accent-wash)}
 .qa-a p{margin:0;font-size:1.01rem;line-height:1.74;color:var(--ink-soft)}
 .qa-a p + p{margin-top:.7em}
+.bullet{color:var(--gold);font-weight:600;margin-right:5px}
 .qa-a.empty p{color:var(--muted);font-style:italic}
 .quote{
   font-style:italic;
@@ -336,6 +346,7 @@ body.split-view .pdf-pane{
 .callout ul{margin:0;padding-left:18px;color:var(--ink-soft);font-size:.94rem}
 .callout li{margin:5px 0;line-height:1.55}
 .callout li::marker{color:var(--gold)}
+.callout-note{margin:9px 0 0;font-family:var(--sans);font-size:11.5px;color:var(--muted)}
 
 /* Footer + misc */
 .foot{padding:26px 0 38px;border-top:1px solid var(--line);}
@@ -373,8 +384,11 @@ body.split-view .pdf-pane{
   .layout{padding-bottom:56px}
   .doc-tab{padding:11px 9px 10px;font-size:12.5px}
   .doc-tab .tab-count{display:none}
-  .round-row{padding:7px 0 6px;gap:8px}
-  .round-btn,.round-current{font-size:9px;padding:4px 8px}
+  .context-row{padding:7px 0 6px;gap:8px}
+  .context-label{display:none}
+  .collection-tab{font-size:12px}
+  .context-option{font-size:10px;padding:3px 7px}
+  .context-divider{display:none}
   .view-switch button{padding:4px 7px;font-size:8.5px}
   .round-progress{display:none}
   .tab-label .full{display:none}
@@ -414,13 +428,13 @@ body.split-view .pdf-pane{
 <div class="progress" id="progress"></div>
 <header class="masthead">
   <div class="wrap">
-    <p class="kicker"><span class="dot"></span>ETSF25 · Project draft 1</p>
+    <p class="kicker"><span class="dot"></span>ETSF25 · Draft feedback</p>
     <h1>Peer reviews,<br><em>set to read.</em></h1>
-    <p class="lede">Written feedback on the ETSF25 project draft, lifted out of plain text and laid out question by question.</p>
+    <p class="lede">Written feedback on the ETSF25 project and essay drafts, lifted out of plain text and laid out question by question.</p>
     <div class="chips">
-      <span class="chip accent">6 files</span>
-      <span class="chip">90 questions</span>
-      <span class="chip">~5,445 words</span>
+      <span class="chip accent">8 reviews</span>
+      <span class="chip">110 questions</span>
+      <span class="chip">~8,073 words</span>
       <span class="chip">Press <code>/</code> to search</span>
     </div>
   </div>
@@ -428,21 +442,23 @@ body.split-view .pdf-pane{
 
 <div class="tabbar">
   <div class="wrap">
-    <div class="round-row">
-      <span class="round-label">Review round</span><div class="rounds" role="group" aria-label="Review rounds"><span class="round-current">Draft 1</span></div>
+    <div class="context-row">
+      <div class="collection-switch" role="group" aria-label="Collection"><button class="collection-tab" type="button" data-collection="project" aria-pressed="true">Project</button><button class="collection-tab" type="button" data-collection="essays" aria-pressed="false">Essays</button></div><span class="context-divider" aria-hidden="true"></span><div class="context-group section-picker" data-collection="essays" hidden><span class="context-label">Essay</span><div class="section-options"><button class="context-option section-option" type="button" data-collection="essays" data-section="android" aria-pressed="false">Android</button></div></div><div class="context-group draft-picker"><span class="context-label">Draft</span><div class="draft-options-wrap"><div class="draft-options" data-collection="project" data-section="etsf25"><button class="context-option draft-option" type="button" data-group="project-draft-1" data-collection="project" data-section="etsf25" aria-pressed="true">Draft 1</button></div><div class="draft-options" data-collection="essays" data-section="android" hidden><button class="context-option draft-option" type="button" data-group="essays-android-draft-1" data-collection="essays" data-section="android" aria-pressed="false">Draft 1</button></div></div></div>
       <div class="round-actions">
         <span class="round-progress" id="roundProgress" aria-live="polite"></span>
         <div class="view-switch" role="group" aria-label="View mode"><button type="button" data-view="reader" aria-pressed="false">Read</button><button type="button" data-view="split" aria-pressed="true">Compare</button></div>
       </div>
     </div>
     <div class="tabbar-inner">
-      <div class="tabs" role="tablist" aria-label="Reviews in this round">
-        <button class="doc-tab" id="tab-draft-1-aksel-sjogard" role="tab" aria-controls="doc-draft-1-aksel-sjogard" aria-selected="false" data-target="draft-1-aksel-sjogard" data-round="draft-1"><span class="tab-num">01</span><span class="tab-label"><span class="full">Aksel Sjögärd</span><span class="mini">Aksel</span></span><span class="tab-count">15</span></button>
-<button class="doc-tab" id="tab-draft-1-alexander-sorensen-ristinmaa" role="tab" aria-controls="doc-draft-1-alexander-sorensen-ristinmaa" aria-selected="false" data-target="draft-1-alexander-sorensen-ristinmaa" data-round="draft-1"><span class="tab-num">02</span><span class="tab-label"><span class="full">Alexander Sörensen Ristinmaa</span><span class="mini">Alexander</span></span><span class="tab-count">15</span></button>
-<button class="doc-tab" id="tab-draft-1-johannes-persson" role="tab" aria-controls="doc-draft-1-johannes-persson" aria-selected="false" data-target="draft-1-johannes-persson" data-round="draft-1"><span class="tab-num">03</span><span class="tab-label"><span class="full">Johannes Persson</span><span class="mini">Johannes</span></span><span class="tab-count">15</span></button>
-<button class="doc-tab" id="tab-draft-1-maxwell-kav" role="tab" aria-controls="doc-draft-1-maxwell-kav" aria-selected="false" data-target="draft-1-maxwell-kav" data-round="draft-1"><span class="tab-num">04</span><span class="tab-label"><span class="full">Maxwell Kav</span><span class="mini">Maxwell</span></span><span class="tab-count">15</span></button>
-<button class="doc-tab" id="tab-draft-1-valdemar-rasmusson" role="tab" aria-controls="doc-draft-1-valdemar-rasmusson" aria-selected="false" data-target="draft-1-valdemar-rasmusson" data-round="draft-1"><span class="tab-num">05</span><span class="tab-label"><span class="full">Valdemar Rasmusson</span><span class="mini">Valdemar</span></span><span class="tab-count">15</span></button>
-<button class="doc-tab" id="tab-draft-1-viktor-lindstrom" role="tab" aria-controls="doc-draft-1-viktor-lindstrom" aria-selected="false" data-target="draft-1-viktor-lindstrom" data-round="draft-1"><span class="tab-num">06</span><span class="tab-label"><span class="full">Viktor Lindström</span><span class="mini">Viktor</span></span><span class="tab-count">15</span></button>
+      <div class="tabs" role="tablist" aria-label="Reviews in this draft">
+        <button class="doc-tab" id="tab-draft-1-aksel-sjogard" role="tab" aria-controls="doc-draft-1-aksel-sjogard" aria-selected="false" data-target="draft-1-aksel-sjogard" data-group="project-draft-1" data-route="project/draft-1/aksel-sjogard"><span class="tab-num">01</span><span class="tab-label"><span class="full">Aksel Sjögärd</span><span class="mini">Aksel</span></span><span class="tab-count">15</span></button>
+<button class="doc-tab" id="tab-draft-1-alexander-sorensen-ristinmaa" role="tab" aria-controls="doc-draft-1-alexander-sorensen-ristinmaa" aria-selected="false" data-target="draft-1-alexander-sorensen-ristinmaa" data-group="project-draft-1" data-route="project/draft-1/alexander-sorensen-ristinmaa"><span class="tab-num">02</span><span class="tab-label"><span class="full">Alexander Sörensen Ristinmaa</span><span class="mini">Alexander</span></span><span class="tab-count">15</span></button>
+<button class="doc-tab" id="tab-draft-1-johannes-persson" role="tab" aria-controls="doc-draft-1-johannes-persson" aria-selected="false" data-target="draft-1-johannes-persson" data-group="project-draft-1" data-route="project/draft-1/johannes-persson"><span class="tab-num">03</span><span class="tab-label"><span class="full">Johannes Persson</span><span class="mini">Johannes</span></span><span class="tab-count">15</span></button>
+<button class="doc-tab" id="tab-draft-1-maxwell-kav" role="tab" aria-controls="doc-draft-1-maxwell-kav" aria-selected="false" data-target="draft-1-maxwell-kav" data-group="project-draft-1" data-route="project/draft-1/maxwell-kav"><span class="tab-num">04</span><span class="tab-label"><span class="full">Maxwell Kav</span><span class="mini">Maxwell</span></span><span class="tab-count">15</span></button>
+<button class="doc-tab" id="tab-draft-1-valdemar-rasmusson" role="tab" aria-controls="doc-draft-1-valdemar-rasmusson" aria-selected="false" data-target="draft-1-valdemar-rasmusson" data-group="project-draft-1" data-route="project/draft-1/valdemar-rasmusson"><span class="tab-num">05</span><span class="tab-label"><span class="full">Valdemar Rasmusson</span><span class="mini">Valdemar</span></span><span class="tab-count">15</span></button>
+<button class="doc-tab" id="tab-draft-1-viktor-lindstrom" role="tab" aria-controls="doc-draft-1-viktor-lindstrom" aria-selected="false" data-target="draft-1-viktor-lindstrom" data-group="project-draft-1" data-route="project/draft-1/viktor-lindstrom"><span class="tab-num">06</span><span class="tab-label"><span class="full">Viktor Lindström</span><span class="mini">Viktor</span></span><span class="tab-count">15</span></button>
+<button class="doc-tab" id="tab-essays-android-draft-1-annie-predel" role="tab" aria-controls="doc-essays-android-draft-1-annie-predel" aria-selected="false" data-target="essays-android-draft-1-annie-predel" data-group="essays-android-draft-1" data-route="essays/android/draft-1/annie-predel" hidden><span class="tab-num">01</span><span class="tab-label"><span class="full">Annie Predel</span><span class="mini">Annie</span></span><span class="tab-count">10</span></button>
+<button class="doc-tab" id="tab-essays-android-draft-1-mattias-lorin" role="tab" aria-controls="doc-essays-android-draft-1-mattias-lorin" aria-selected="false" data-target="essays-android-draft-1-mattias-lorin" data-group="essays-android-draft-1" data-route="essays/android/draft-1/mattias-lorin" hidden><span class="tab-num">02</span><span class="tab-label"><span class="full">Mattias Lorin</span><span class="mini">Mattias</span></span><span class="tab-count">10</span></button>
       </div>
       <button class="print-btn" type="button" aria-label="Print or save as PDF">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
@@ -492,6 +508,18 @@ body.split-view .pdf-pane{
 <a class="toc-link" href="#draft-1-viktor-lindstrom-business-model" data-section="draft-1-viktor-lindstrom-business-model"><span class="toc-name">Business model</span><span class="toc-range">3–10</span></a>
 <a class="toc-link" href="#draft-1-viktor-lindstrom-market-analysis" data-section="draft-1-viktor-lindstrom-market-analysis"><span class="toc-name">Market analysis</span><span class="toc-range">11–15</span></a>
 </nav>
+<nav class="toc-list" data-doc="essays-android-draft-1-annie-predel" aria-label="Sections of Peer review by Annie Predel" hidden>
+<a class="toc-link" href="#essays-android-draft-1-annie-predel-overall" data-section="essays-android-draft-1-annie-predel-overall"><span class="toc-name">Overall</span><span class="toc-range">1–2</span></a>
+<a class="toc-link" href="#essays-android-draft-1-annie-predel-section-1-introduction-and-ecosystem-full-draft" data-section="essays-android-draft-1-annie-predel-section-1-introduction-and-ecosystem-full-draft"><span class="toc-name">SECTION 1 - Introduction and Ecosystem - Full draft</span><span class="toc-range">3–6</span></a>
+<a class="toc-link" href="#essays-android-draft-1-annie-predel-section-2-business-aspects-skeleton-draft-only" data-section="essays-android-draft-1-annie-predel-section-2-business-aspects-skeleton-draft-only"><span class="toc-name">SECTION 2 - Business Aspects - skeleton draft (only!)</span><span class="toc-range">7–7</span></a>
+<a class="toc-link" href="#essays-android-draft-1-annie-predel-references" data-section="essays-android-draft-1-annie-predel-references"><span class="toc-name">References</span><span class="toc-range">8–10</span></a>
+</nav>
+<nav class="toc-list" data-doc="essays-android-draft-1-mattias-lorin" aria-label="Sections of Peer review by Mattias Lorin" hidden>
+<a class="toc-link" href="#essays-android-draft-1-mattias-lorin-overall" data-section="essays-android-draft-1-mattias-lorin-overall"><span class="toc-name">Overall</span><span class="toc-range">1–2</span></a>
+<a class="toc-link" href="#essays-android-draft-1-mattias-lorin-section-1-introduction-and-ecosystem-full-draft" data-section="essays-android-draft-1-mattias-lorin-section-1-introduction-and-ecosystem-full-draft"><span class="toc-name">SECTION 1 - Introduction and Ecosystem - Full draft</span><span class="toc-range">3–6</span></a>
+<a class="toc-link" href="#essays-android-draft-1-mattias-lorin-section-2-business-aspects-skeleton-draft-only" data-section="essays-android-draft-1-mattias-lorin-section-2-business-aspects-skeleton-draft-only"><span class="toc-name">SECTION 2 - Business Aspects – skeleton draft (only!)</span><span class="toc-range">7–7</span></a>
+<a class="toc-link" href="#essays-android-draft-1-mattias-lorin-references" data-section="essays-android-draft-1-mattias-lorin-references"><span class="toc-name">References</span><span class="toc-range">8–10</span></a>
+</nav>
     </div>
     <p class="side-note">Generated from the original <code>.txt</code> files. Text is unchanged — only the presentation is new.</p>
   </aside>
@@ -501,16 +529,16 @@ body.split-view .pdf-pane{
         <p class="pdf-kicker" id="pdfKicker">Draft 1 · source document</p>
         <p class="pdf-name" id="pdfName">report.pdf</p>
       </div>
-      <a class="pdf-open" id="pdfOpen" href="reviews/draft-1/report.pdf" target="_blank" rel="noopener">Open PDF
+      <a class="pdf-open" id="pdfOpen" href="reviews/project/draft-1/report.pdf" target="_blank" rel="noopener">Open PDF
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7"/><path d="M21 3 10 14"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg>
       </a>
     </div>
     <div class="pdf-frame">
-      <iframe id="pdfFrame" title="Draft PDF" src="reviews/draft-1/report.pdf#view=FitH"></iframe>
+      <iframe id="pdfFrame" title="Draft PDF" src="reviews/project/draft-1/report.pdf#view=FitH"></iframe>
     </div>
   </aside>
   <main>
-    <section class="doc" id="doc-draft-1-aksel-sjogard" data-doc="draft-1-aksel-sjogard" data-round="draft-1" data-round-title="Draft 1" data-pdf="reviews/draft-1/report.pdf" data-pdf-name="report.pdf" role="tabpanel" aria-labelledby="tab-draft-1-aksel-sjogard" hidden>
+    <section class="doc" id="doc-draft-1-aksel-sjogard" data-doc="draft-1-aksel-sjogard" data-collection="project" data-section="etsf25" data-group="project-draft-1" data-route="project/draft-1/aksel-sjogard" data-context-title="Draft 1" data-pdf="reviews/project/draft-1/report.pdf" data-pdf-name="report.pdf" role="tabpanel" aria-labelledby="tab-draft-1-aksel-sjogard" hidden>
 <div class="doc-head">
 <div class="doc-head-top">
 <div>
@@ -535,7 +563,8 @@ body.split-view .pdf-pane{
 <li>Skim read the assigned report</li>
 <li>Consider the criteria &amp; questions below</li>
 <li>Write constructive assessment and feedback for each question, e.g. what is good, what is missing / hard to understand, what can be improved.</li>
-</ul></div>
+</ul>
+</div>
 </section>
 <section class="section" id="draft-1-aksel-sjogard-overall" data-title="Overall">
 <div class="section-head">
@@ -706,7 +735,7 @@ body.split-view .pdf-pane{
 </article>
 </section>
 </section>
-<section class="doc" id="doc-draft-1-alexander-sorensen-ristinmaa" data-doc="draft-1-alexander-sorensen-ristinmaa" data-round="draft-1" data-round-title="Draft 1" data-pdf="reviews/draft-1/report.pdf" data-pdf-name="report.pdf" role="tabpanel" aria-labelledby="tab-draft-1-alexander-sorensen-ristinmaa" hidden>
+<section class="doc" id="doc-draft-1-alexander-sorensen-ristinmaa" data-doc="draft-1-alexander-sorensen-ristinmaa" data-collection="project" data-section="etsf25" data-group="project-draft-1" data-route="project/draft-1/alexander-sorensen-ristinmaa" data-context-title="Draft 1" data-pdf="reviews/project/draft-1/report.pdf" data-pdf-name="report.pdf" role="tabpanel" aria-labelledby="tab-draft-1-alexander-sorensen-ristinmaa" hidden>
 <div class="doc-head">
 <div class="doc-head-top">
 <div>
@@ -731,7 +760,8 @@ body.split-view .pdf-pane{
 <li>Skim read the assigned report</li>
 <li>Consider the criteria &amp; questions below</li>
 <li>Write constructive assessment and feedback for each question, e.g. what is good, what is missing / hard to understand, what can be improved.</li>
-</ul></div>
+</ul>
+</div>
 </section>
 <section class="section" id="draft-1-alexander-sorensen-ristinmaa-overall" data-title="Overall">
 <div class="section-head">
@@ -902,7 +932,7 @@ body.split-view .pdf-pane{
 </article>
 </section>
 </section>
-<section class="doc" id="doc-draft-1-johannes-persson" data-doc="draft-1-johannes-persson" data-round="draft-1" data-round-title="Draft 1" data-pdf="reviews/draft-1/report.pdf" data-pdf-name="report.pdf" role="tabpanel" aria-labelledby="tab-draft-1-johannes-persson" hidden>
+<section class="doc" id="doc-draft-1-johannes-persson" data-doc="draft-1-johannes-persson" data-collection="project" data-section="etsf25" data-group="project-draft-1" data-route="project/draft-1/johannes-persson" data-context-title="Draft 1" data-pdf="reviews/project/draft-1/report.pdf" data-pdf-name="report.pdf" role="tabpanel" aria-labelledby="tab-draft-1-johannes-persson" hidden>
 <div class="doc-head">
 <div class="doc-head-top">
 <div>
@@ -927,7 +957,8 @@ body.split-view .pdf-pane{
 <li>Skim read the assigned report</li>
 <li>Consider the criteria &amp; questions below</li>
 <li>Write constructive assessment and feedback for each question, e.g. what is good, what is missing / hard to understand, what can be improved.</li>
-</ul></div>
+</ul>
+</div>
 </section>
 <section class="section" id="draft-1-johannes-persson-overall" data-title="Overall">
 <div class="section-head">
@@ -1098,7 +1129,7 @@ body.split-view .pdf-pane{
 </article>
 </section>
 </section>
-<section class="doc" id="doc-draft-1-maxwell-kav" data-doc="draft-1-maxwell-kav" data-round="draft-1" data-round-title="Draft 1" data-pdf="reviews/draft-1/report.pdf" data-pdf-name="report.pdf" role="tabpanel" aria-labelledby="tab-draft-1-maxwell-kav" hidden>
+<section class="doc" id="doc-draft-1-maxwell-kav" data-doc="draft-1-maxwell-kav" data-collection="project" data-section="etsf25" data-group="project-draft-1" data-route="project/draft-1/maxwell-kav" data-context-title="Draft 1" data-pdf="reviews/project/draft-1/report.pdf" data-pdf-name="report.pdf" role="tabpanel" aria-labelledby="tab-draft-1-maxwell-kav" hidden>
 <div class="doc-head">
 <div class="doc-head-top">
 <div>
@@ -1123,7 +1154,8 @@ body.split-view .pdf-pane{
 <li>Skim read the assigned report</li>
 <li>Consider the criteria &amp; questions below</li>
 <li>Write constructive assessment and feedback for each question, e.g. what is good, what is missing / hard to understand, what can be improved.</li>
-</ul></div>
+</ul>
+</div>
 </section>
 <section class="section" id="draft-1-maxwell-kav-overall" data-title="Overall">
 <div class="section-head">
@@ -1292,7 +1324,7 @@ body.split-view .pdf-pane{
 </article>
 </section>
 </section>
-<section class="doc" id="doc-draft-1-valdemar-rasmusson" data-doc="draft-1-valdemar-rasmusson" data-round="draft-1" data-round-title="Draft 1" data-pdf="reviews/draft-1/report.pdf" data-pdf-name="report.pdf" role="tabpanel" aria-labelledby="tab-draft-1-valdemar-rasmusson" hidden>
+<section class="doc" id="doc-draft-1-valdemar-rasmusson" data-doc="draft-1-valdemar-rasmusson" data-collection="project" data-section="etsf25" data-group="project-draft-1" data-route="project/draft-1/valdemar-rasmusson" data-context-title="Draft 1" data-pdf="reviews/project/draft-1/report.pdf" data-pdf-name="report.pdf" role="tabpanel" aria-labelledby="tab-draft-1-valdemar-rasmusson" hidden>
 <div class="doc-head">
 <div class="doc-head-top">
 <div>
@@ -1479,7 +1511,7 @@ body.split-view .pdf-pane{
 </article>
 </section>
 </section>
-<section class="doc" id="doc-draft-1-viktor-lindstrom" data-doc="draft-1-viktor-lindstrom" data-round="draft-1" data-round-title="Draft 1" data-pdf="reviews/draft-1/report.pdf" data-pdf-name="report.pdf" role="tabpanel" aria-labelledby="tab-draft-1-viktor-lindstrom" hidden>
+<section class="doc" id="doc-draft-1-viktor-lindstrom" data-doc="draft-1-viktor-lindstrom" data-collection="project" data-section="etsf25" data-group="project-draft-1" data-route="project/draft-1/viktor-lindstrom" data-context-title="Draft 1" data-pdf="reviews/project/draft-1/report.pdf" data-pdf-name="report.pdf" role="tabpanel" aria-labelledby="tab-draft-1-viktor-lindstrom" hidden>
 <div class="doc-head">
 <div class="doc-head-top">
 <div>
@@ -1504,7 +1536,8 @@ body.split-view .pdf-pane{
 <li>Skim read the assigned report</li>
 <li>Consider the criteria &amp; questions below</li>
 <li>Write constructive assessment and feedback for each question, e.g. what is good, what is missing / hard to understand, what can be improved.</li>
-</ul></div>
+</ul>
+</div>
 </section>
 <section class="section" id="draft-1-viktor-lindstrom-overall" data-title="Overall">
 <div class="section-head">
@@ -1675,13 +1708,340 @@ body.split-view .pdf-pane{
 </article>
 </section>
 </section>
+<section class="doc" id="doc-essays-android-draft-1-annie-predel" data-doc="essays-android-draft-1-annie-predel" data-collection="essays" data-section="android" data-group="essays-android-draft-1" data-route="essays/android/draft-1/annie-predel" data-context-title="Android · Draft 1" data-pdf="reviews/essays/android/draft-1/essay.pdf" data-pdf-name="essay.pdf" role="tabpanel" aria-labelledby="tab-essays-android-draft-1-annie-predel" hidden>
+<div class="doc-head">
+<div class="doc-head-top">
+<div>
+<p class="doc-kicker">Android · Draft 1 · Document 01</p>
+<h2>Peer review by Annie Predel</h2>
+</div>
+<div class="review-status" aria-live="polite" aria-label="0 of 10 questions handled"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span class="review-status-label">0 / 10 handled</span></div>
+</div>
+<div class="doc-meta">
+<code>annie-predel.txt</code><span>10 questions</span><span>~1,829 words</span>
+</div>
+<p class="doc-note">Review of the Android essay.</p>
+</div>
+<div class="doc-summary">
+<p class="summary-label">Reviewer’s summary</p>
+<p class="summary-text">Overall a good start to Draft 1, it contains all the strictly required parts and uses a IEEE-style template (even though it is typst). However, there are some things you need to fix:</p>
+<p class="summary-text"><span class="bullet">•</span>Rewrite the abstract so it states the essay&#x27;s question and findings.<br><span class="bullet">•</span>Expand the introduction/ecosystem, cut the repeated claims about size (size isn&#x27;t everything) and that the ecosystem is &quot;well understood&quot;. Explain the ecosystem.<br><span class="bullet">•</span>Correct the Kotlin claim, as it is a supported Android lanugage, not &quot;lingua franca&quot;. Most of the existing android code is Java.<br><span class="bullet">•</span>Reference figure 1 in the text, explain its parts, relationships, enlarge the text and use distinct colors.<br><span class="bullet">•</span>Add at least one peer reviewed source for all remaining sections.<br><span class="bullet">•</span>Fix the language errors as listed in the .txt file<br><span class="bullet">•</span>Complete the contribution statement with exact tasks.</p>
+<p class="summary-text">Good Luck!</p>
+</div>
+<section class="section" id="essays-android-draft-1-annie-predel-overall" data-title="Overall">
+<div class="section-head">
+<h2>Overall</h2>
+<span class="section-range">Q1–2</span>
+</div>
+<article class="qa" id="essays-android-draft-1-annie-predel-q1" data-q="1" data-search="how well is the ieee template used; 2 columns, correct formatting (layout and fonts) of page, title, author list, abstract, keywords, headings, paragraphs, reference notation etc? for example, do all table and figures have a number and a legend text, and are referenced in the text. are references to literature referred to by [n] in the text? [form - format &amp; language, scientific references] the ieee-style two-column layout is recognizable and mostly consistent. the main formatting problems are: - fig. 1 is numbered and captioned but never mentioned in the text. appendix b repeats the same diagram without a number or caption. every figure must be numbered, captioned, and referenced.
+- the pdf metadata shows typst rather than the ieee latex template. the visual result is close, but it is not the actual template.
+- language errors: &quot;pervasive use and ubiquity&quot; (redundant, synonyms), &quot;very unique&quot; (&quot;unique&quot; is absolute), &quot;it&#x27;s license&quot; (should be &quot;its&quot;), &quot;code ownershop&quot;, &quot;purchaces&quot;, &quot;inital&quot;, &quot;google own trademarks&quot;, and the &quot;the current understanding [...] matters is limited [...]&quot;.
+- &quot;predatory licensing&quot; is an index term but is never discussed.">
+<div class="qa-q">
+<span class="num">01</span>
+<h3>How well is the IEEE template used; 2 columns, correct formatting (layout and fonts) of page, title, author list, abstract, keywords, headings, paragraphs, reference notation etc? For example, do all table and figures have a number and a legend text, and are referenced in the text. Are references to literature referred to by [n] in the text? [Form - format &amp; language, scientific references]</h3>
+<button class="qa-hint" type="button" aria-pressed="false" aria-label="Mark question 1 as handled">Click to complete</button>
+</div>
+<div class="qa-a">
+<p>The IEEE-style two-column layout is recognizable and mostly consistent. The main formatting problems are:</p>
+<p><span class="bullet">•</span>Fig. 1 is numbered and captioned but never mentioned in the text. Appendix B repeats the same diagram without a number or caption. Every figure must be numbered, captioned, and referenced.<br><span class="bullet">•</span>The PDF metadata shows Typst rather than the IEEE LaTeX template. The visual result is close, but it is not the actual template.<br><span class="bullet">•</span>Language errors: &quot;pervasive use and ubiquity&quot; (redundant, synonyms), &quot;very unique&quot; (&quot;unique&quot; is absolute), &quot;it&#x27;s license&quot; (should be &quot;its&quot;), &quot;code ownershop&quot;, &quot;purchaces&quot;, &quot;inital&quot;, &quot;Google own trademarks&quot;, and the &quot;The current understanding [...] matters is limited [...]&quot;.<br><span class="bullet">•</span>&quot;Predatory Licensing&quot; is an Index Term but is never discussed.</p>
+</div>
+</article>
+<article class="qa" id="essays-android-draft-1-annie-predel-q2" data-q="2" data-search="does the report contain, at least an outline of all parts? what parts are missing, are especially good/weak?
+- title and authors including group name
+- abstract
+- introduction (incl oss and business ecosystem description with figure)
+- business aspects (skeleton draft only! of business and revenue model incl customer segments, value proposition and channels)
+- legal aspects (an initial list of involved oss licences and peer-reviewed references)
+- ethical aspects (an initial list of peer-reviewed references)
+- references
+- [for 2-person essays] contribution statement that conveys who has done what and how many hour each person has worked on the assignment all required parts are present at least in outline: title, authors and group, abstract, index terms, section i, section ii skeleton, section iii licence list, section iv placeholder, references, and a two-person contribution statement. the strongest parts are the breadth of actors in section i and the clear skeleton structure in section ii. the weakest are the abstract, which states no findings, section iii, which has no peer-reviewed references and the contribution statement, which is vague and has an incomplete bullet (&quot;2h research sources and&quot;). add more peer-reviewed support in sections ii and iii.">
+<div class="qa-q">
+<span class="num">02</span>
+<h3>Does the report contain, at least an outline of all parts? What parts are missing, are especially good/weak?<br><span class="bullet">•</span>Title and authors including group name<br><span class="bullet">•</span>Abstract<br><span class="bullet">•</span>Introduction (incl OSS and business ecosystem description with figure)<br><span class="bullet">•</span>Business aspects (skeleton draft ONLY! of business and revenue model incl customer segments, value proposition and channels)<br><span class="bullet">•</span>Legal aspects (an initial list of involved OSS licences and peer-reviewed references)<br><span class="bullet">•</span>Ethical aspects (an initial list of peer-reviewed references)<br><span class="bullet">•</span>References<br><span class="bullet">•</span>[For 2-person essays] Contribution statement that conveys who has done what and how many hour each person has worked on the assignment</h3>
+<button class="qa-hint" type="button" aria-pressed="false" aria-label="Mark question 2 as handled">Click to complete</button>
+</div>
+<div class="qa-a">
+<p>All required parts are present at least in outline: title, authors and group, Abstract, Index Terms, Section I, Section II skeleton, Section III licence list, Section IV placeholder, References, and a two-person Contribution Statement.</p>
+<p>The strongest parts are the breadth of actors in Section I and the clear skeleton structure in Section II. The weakest are the Abstract, which states no findings, Section III, which has no peer-reviewed references and the Contribution Statement, which is vague and has an incomplete bullet (&quot;2h Research sources and&quot;). Add more peer-reviewed support in Sections II and III.</p>
+</div>
+</article>
+</section>
+<section class="section" id="essays-android-draft-1-annie-predel-section-1-introduction-and-ecosystem-full-draft" data-title="SECTION 1 - Introduction and Ecosystem - Full draft">
+<div class="section-head">
+<h2>SECTION 1 - Introduction and Ecosystem - Full draft</h2>
+<span class="section-range">Q3–6</span>
+</div>
+<article class="qa" id="essays-android-draft-1-annie-predel-q3" data-q="3" data-search="which territory and niche are used in the opening paragraph? how well does the territory connect to the intended reader? how well does the niche introduce the main topic of the essay? can you grasp what the essay is about by just reading the opening paragraph - how come / why not? [form - structure &amp; flow] the territory is the ubiquity of the smartphone in modern society, the niche is android as the dominant mobile operating system., supported by the 74% sales share and 64% http request figures. the territory is familiar and connects to the average reader, and the statistics give the niche a concrete anchor. but the opening does not yet introduce the essay&#x27;s actual topic: the business ecosystem around android and its &quot;&quot;hybrid&quot; ecosystem&quot;. a reader only learns that android is big, not why its business model is worth analysing. the second paragraph then asserts that the ecosystem is &quot;well understood&quot; and relevant because it is vast, which is circular and unsupported. the size claim is repeated three times (&quot;vast&quot;, &quot;gargantuan&quot;, &quot;sheer vastness&quot;), so it adds volume without analysis. the third paragraph does approach the subject but at a surface level.">
+<div class="qa-q">
+<span class="num">03</span>
+<h3>Which territory and niche are used in the opening paragraph? How well does the territory connect to the intended reader? How well does the niche introduce the main topic of the essay? Can you grasp what the essay is about by just reading the opening paragraph - how come / why not? [Form - structure &amp; flow]</h3>
+<button class="qa-hint" type="button" aria-pressed="false" aria-label="Mark question 3 as handled">Click to complete</button>
+</div>
+<div class="qa-a">
+<p>The territory is the ubiquity of the smartphone in modern society, the niche is Android as the dominant mobile operating system., supported by the 74% sales share and 64% HTTP request figures. The territory is familiar and connects to the average reader, and the statistics give the niche a concrete anchor. But the opening does not yet introduce the essay&#x27;s actual topic: the business ecosystem around Android and its &quot;&quot;hybrid&quot; ecosystem&quot;. A reader only learns that Android is big, not why its business model is worth analysing. The second paragraph then asserts that the ecosystem is &quot;well understood&quot; and relevant because it is vast, which is circular and unsupported. The size claim is repeated three times (&quot;vast&quot;, &quot;gargantuan&quot;, &quot;sheer vastness&quot;), so it adds volume without analysis. The third paragraph does approach the subject but at a surface level.</p>
+</div>
+</article>
+<article class="qa" id="essays-android-draft-1-annie-predel-q4" data-q="4" data-search="consider the description of the analysed system/service in the introduction. does the text help the reader grasp the purpose and context of the system/service, or do you need to google? [content - oss &amp; ecosystem] the introduction names android, google, kotlin, and the play store, and the figure adds aosp, oems, and other actors, but the text does not explain how these pieces fit together. aosp, gms, cla, and oem appear without definition, and the &quot;&quot;hybrid&quot; ecosystem&quot; idea is introduced but not explained. the text says the ecosystem is &quot;well understood&quot; but never describes its structure or value flows. it also does not distinguish android the operating system, aosp the open-source project, google mobile services, and the play store. the figure suggests relationships but they&#x27;re not explained.">
+<div class="qa-q">
+<span class="num">04</span>
+<h3>Consider the description of the analysed system/service in the Introduction. Does the text help the reader grasp the purpose and context of the system/service, or do you need to google? [Content - OSS &amp; Ecosystem]</h3>
+<button class="qa-hint" type="button" aria-pressed="false" aria-label="Mark question 4 as handled">Click to complete</button>
+</div>
+<div class="qa-a">
+<p>The Introduction names Android, Google, Kotlin, and the Play Store, and the figure adds AOSP, OEMs, and other actors, but the text does not explain how these pieces fit together. AOSP, GMS, CLA, and OEM appear without definition, and the &quot;&quot;hybrid&quot; ecosystem&quot; idea is introduced but not explained. The text says the ecosystem is &quot;well understood&quot; but never describes its structure or value flows. It also does not distinguish Android the operating system, AOSP the open-source project, Google Mobile Services, and the Play Store. The figure suggests relationships but they&#x27;re not explained.</p>
+</div>
+</article>
+<article class="qa" id="essays-android-draft-1-annie-predel-q5" data-q="5" data-search="is a distinct system/service analysed and described in relationship to the company behind the system/service? for example, gmail vs the company google, or the spotify service vs. spotify the company behind the service. companies should be described as actors in the business ecosystem around the system/service. [content - oss &amp; ecosystem] yes. the essay analyses android as the system and google as the company behind it, and the draft and its figure go beyond that pair by naming oems, huawei/openharmony, amazon fire os, lineageos, grapheneos (grapheneos mentioned chat let&#x27;s gooo), carriers, app developers, and end users. very good! the distinction is blurred in places: google is called the &quot;core developers of the android operating system&quot;, which understates the aosp community. &quot;the kotlin project&quot; is not a company in the same sense as google, jetbrains is the relevant company; &quot;play store players contribute&quot; is unclear what is meant. the text also does not explain google&#x27;s dual role as coordinator of open aosp and owner of proprietary gms and the play store.">
+<div class="qa-q">
+<span class="num">05</span>
+<h3>Is a distinct system/service analysed and described in relationship to the company behind the system/service? For example, gMail vs the company Google, or the Spotify service vs. Spotify the company behind the service. Companies should be described as actors in the business ecosystem around the system/service. [Content - OSS &amp; ecosystem]</h3>
+<button class="qa-hint" type="button" aria-pressed="false" aria-label="Mark question 5 as handled">Click to complete</button>
+</div>
+<div class="qa-a">
+<p>Yes. The essay analyses Android as the system and Google as the company behind it, and the draft and its figure go beyond that pair by naming OEMs, Huawei/OpenHarmony, Amazon Fire OS, LineageOS, GrapheneOS (GrapheneOS mentioned chat let&#x27;s gooo), carriers, app developers, and end users. Very good! The distinction is blurred in places: Google is called the &quot;core developers of the Android operating system&quot;, which understates the AOSP community. &quot;The Kotlin Project&quot; is not a company in the same sense as Google, JetBrains is the relevant company; &quot;Play Store players contribute&quot; is unclear what is meant. The text also does not explain Google&#x27;s dual role as coordinator of open AOSP and owner of proprietary GMS and the Play Store.</p>
+</div>
+</article>
+<article class="qa" id="essays-android-draft-1-annie-predel-q6" data-q="6" data-search="consider the description of the open source software (oss) used and the business ecosystem context. how well does the description and the figure convey an understandable overview of all the main actors of the business ecosystem? (the focus should be on the business and organisational actors, rather than on technical details and interfaces.) [content - oss &amp; ecosystem.] the figure has good breadth: it includes the linux kernel community, aosp, google, oems, carriers, app developers, huawei/openharmony, amazon fire os, lineageos, grapheneos, and end users. it however does not yet convey an understandable overview. first, it is never referenced in the text and none of its parts are explained. second, it is hard to read, as many text labels are too small, lines overlap text, and everything is the same blue/lavender color, so it is difficult to track which line goes where. third, it mixes business actors with technical details (kernel, apache 2.0, gplv2, clas). appendix b repeats the same diagram larger but without a figure number or caption, and the text remains small.">
+<div class="qa-q">
+<span class="num">06</span>
+<h3>Consider the description of the Open source software (OSS) used and the business ecosystem context. How well does the description and the figure convey an understandable overview of all the main actors of the business ecosystem? (The focus should be on the business and organisational actors, rather than on technical details and interfaces.) [Content - OSS &amp; Ecosystem.]</h3>
+<button class="qa-hint" type="button" aria-pressed="false" aria-label="Mark question 6 as handled">Click to complete</button>
+</div>
+<div class="qa-a">
+<p>The figure has good breadth: it includes the Linux kernel community, AOSP, Google, OEMs, carriers, app developers, Huawei/OpenHarmony, Amazon Fire OS, LineageOS, GrapheneOS, and end users. It however does not yet convey an understandable overview. First, it is never referenced in the text and none of its parts are explained. Second, it is hard to read, as many text labels are too small, lines overlap text, and everything is the same blue/lavender color, so it is difficult to track which line goes where. Third, it mixes business actors with technical details (kernel, Apache 2.0, GPLv2, CLAs). Appendix B repeats the same diagram larger but without a figure number or caption, and the text remains small.</p>
+</div>
+</article>
+</section>
+<section class="section" id="essays-android-draft-1-annie-predel-section-2-business-aspects-skeleton-draft-only" data-title="SECTION 2 - Business Aspects - skeleton draft (only!)">
+<div class="section-head">
+<h2>SECTION 2 - Business Aspects - skeleton draft (only!)</h2>
+<span class="section-range">Q7–7</span>
+</div>
+<article class="qa" id="essays-android-draft-1-annie-predel-q7" data-q="7" data-search="is the (future) structure of the section conveyed, i.e. paragraphs and topics of these, without containing full (flowing) text? are the main aspects of the business and revenue model covered, i.e. customer segments, value proposition, and channels? what is missing? (a skeleton draft enables quickly scanning and providing feedback on the structure and content.) [content - business] the skeleton structure is clear and covers the required aspects: customer segments, value proposition, channels (marketing and distribution), and a revenue model with revenue streams. the content is still generic and sometimes inaccurate: - customer segments overlap. &quot;everyone that is in the market for a smartphone&quot;, &quot;consumers seeking affordability and customization [...]&quot;, and &quot;emerging markets&quot; are not mutually exclusive, and there is no prioritization.
+- value proposition mixes customer value with vague labels. &quot;innovation&quot; is not a value proposition and &quot;security&quot; duplicates &quot;open source (security + transparency)&quot;.
+- the revenue model mixes streams with business lines and strategy. &quot;licensing fees&quot; is questionable because android and aosp are free. &quot;loss leader for other google products&quot; is a strategy, not a stream.
+- [4] is a standalone line rather than attached to a specific claim, and it is a blog, not a peer reviewed source.">
+<div class="qa-q">
+<span class="num">07</span>
+<h3>Is the (future) structure of the section conveyed, i.e. paragraphs and topics of these, without containing full (flowing) text? Are the main aspects of the business and revenue model covered, i.e. customer segments, value proposition, and channels? What is missing? (A skeleton draft enables quickly scanning and providing feedback on the structure and content.) [Content - Business]</h3>
+<button class="qa-hint" type="button" aria-pressed="false" aria-label="Mark question 7 as handled">Click to complete</button>
+</div>
+<div class="qa-a">
+<p>The skeleton structure is clear and covers the required aspects: Customer segments, Value proposition, Channels (marketing and distribution), and a Revenue model with revenue streams. The content is still generic and sometimes inaccurate:</p>
+<p><span class="bullet">•</span>Customer segments overlap. &quot;Everyone that is in the market for a smartphone&quot;, &quot;Consumers seeking affordability and customization [...]&quot;, and &quot;Emerging markets&quot; are not mutually exclusive, and there is no prioritization.<br><span class="bullet">•</span>Value proposition mixes customer value with vague labels. &quot;Innovation&quot; is not a value proposition and &quot;Security&quot; duplicates &quot;Open source (security + transparency)&quot;.<br><span class="bullet">•</span>The revenue model mixes streams with business lines and strategy. &quot;Licensing fees&quot; is questionable because Android and AOSP are free. &quot;Loss leader for other google products&quot; is a strategy, not a stream.<br><span class="bullet">•</span>[4] is a standalone line rather than attached to a specific claim, and it is a blog, not a peer reviewed source.</p>
+</div>
+</article>
+</section>
+<section class="section" id="essays-android-draft-1-annie-predel-references" data-title="References">
+<div class="section-head">
+<h2>References</h2>
+<span class="section-range">Q8–10</span>
+</div>
+<article class="qa" id="essays-android-draft-1-annie-predel-q8" data-q="8" data-search="for each of the content areas (oss&amp;eco, business, legal, ethical, how many and what type of references are included, peer-reviewed and/or others? at least one per content area? [form - scientific references] - oss and ecosystem: [1], [2], [3], [6], [7]. one peer-reviewed ([3], journal of open innovation); the rest are industry, web data, and google documentation. this is the best-covered area, but [3] is cited only once, in a single sentence.
+- business: [4] and [5]. neither is peer-reviewed. [4] is a blog and [5] is google&#x27;s fee documentation. [1] and [2] could support market size but are not used in section ii.
+- legal: [6] and [7]. (haha) neither is peer-reviewed, both are google documentation. the bare finn url is not a numbered reference and is not cited. the requirement of at least one reference per area is not met for sections ii and iii. the draft has only one peer-reviewed in total.">
+<div class="qa-q">
+<span class="num">08</span>
+<h3>For each of the content areas (OSS&amp;Eco, Business, Legal, Ethical, how many and what type of references are included, peer-reviewed and/or others? At least one per content area? [Form - scientific references]</h3>
+<button class="qa-hint" type="button" aria-pressed="false" aria-label="Mark question 8 as handled">Click to complete</button>
+</div>
+<div class="qa-a">
+<p><span class="bullet">•</span>OSS and ecosystem: [1], [2], [3], [6], [7]. One peer-reviewed ([3], Journal of Open Innovation); the rest are industry, web data, and Google documentation. This is the best-covered area, but [3] is cited only once, in a single sentence.<br><span class="bullet">•</span>Business: [4] and [5]. Neither is peer-reviewed. [4] is a blog and [5] is Google&#x27;s fee documentation. [1] and [2] could support market size but are not used in Section II.<br><span class="bullet">•</span>Legal: [6] and [7]. (haha) Neither is peer-reviewed, both are Google documentation. The bare Finn URL is not a numbered reference and is not cited.</p>
+<p>The requirement of at least one reference per area is not met for sections II and III. The draft has only one peer-reviewed in total.</p>
+</div>
+</article>
+<article class="qa" id="essays-android-draft-1-annie-predel-q9" data-q="9" data-search="read the reference list and assess the trustworthiness of the references used. is this possible without accessing any links/urls - why / why not? in particular, consider what information is provided regarding publication forum in the reference list. [form - scientific references] only [3] can be assessed properly without opening a link: it gives the journal, volume, issue, page, year, and doi, so the publication forum and peer-review status are visible. the other six references do not provide enough information for that. [1] names counterpoint research but not the report title, date, or series, [2] names cloudflare but only &quot;adoption &amp; usage&quot; as the title, [4] names g. cuofano and fourweekmba, a blog. [5], [6], and [7] are google documentation, authoritative for google&#x27;s own policies. without the urls, a reader can identify the organizations but cannot verify the specific documents or judge their reliability, which is acceptable given the circumstances.">
+<div class="qa-q">
+<span class="num">09</span>
+<h3>Read the reference list and assess the trustworthiness of the references used. Is this possible without accessing any links/URLS - why / why not? In particular, consider what information is provided regarding publication forum in the reference list. [Form - scientific references]</h3>
+<button class="qa-hint" type="button" aria-pressed="false" aria-label="Mark question 9 as handled">Click to complete</button>
+</div>
+<div class="qa-a">
+<p>Only [3] can be assessed properly without opening a link: it gives the journal, volume, issue, page, year, and DOI, so the publication forum and peer-review status are visible. The other six references do not provide enough information for that. [1] names Counterpoint Research but not the report title, date, or series, [2] names Cloudflare but only &quot;Adoption &amp; Usage&quot; as the title, [4] names G. Cuofano and FourWeekMBA, a blog. [5], [6], and [7] are Google documentation, authoritative for Google&#x27;s own policies. Without the URLs, a reader can identify the organizations but cannot verify the specific documents or judge their reliability, which is acceptable given the circumstances.</p>
+</div>
+</article>
+<article class="qa" id="essays-android-draft-1-annie-predel-q10" data-q="10" data-search="consider the references given with urls. how many of these are correctly denoted and require a url in the reference list? which references can be denoted without a url, by providing information on its publication forum instead, such as journal, conference, newspaper etc? [form - scientific references] six references include urls: [1], [2], [4], [5], [6], and [7]. [3] is the only reference correctly denoted without a url, using journal details and a doi. the six url entries are in ieee form (author, title, access date, [online], available). [1] could be cited as a market research report with a publisher and date, without a url, if the underlying report is identifiable. [2] is a live dashboard and needs the url. [4] is a blog post and needs the url. [5], [6], and [7] are vendor documentation and need the url.">
+<div class="qa-q">
+<span class="num">10</span>
+<h3>Consider the references given with URLs. How many of these are correctly denoted and require a URL in the reference list? Which references can be denoted without a URL, by providing information on its publication forum instead, such as journal, conference, newspaper etc? [Form - scientific references]</h3>
+<button class="qa-hint" type="button" aria-pressed="false" aria-label="Mark question 10 as handled">Click to complete</button>
+</div>
+<div class="qa-a">
+<p>Six references include URLs: [1], [2], [4], [5], [6], and [7]. [3] is the only reference correctly denoted without a URL, using journal details and a DOI. The six URL entries are in IEEE form (author, title, access date, [Online], Available). [1] could be cited as a market research report with a publisher and date, without a URL, if the underlying report is identifiable. [2] is a live dashboard and needs the URL. [4] is a blog post and needs the URL. [5], [6], and [7] are vendor documentation and need the URL.</p>
+</div>
+</article>
+</section>
+</section>
+<section class="doc" id="doc-essays-android-draft-1-mattias-lorin" data-doc="essays-android-draft-1-mattias-lorin" data-collection="essays" data-section="android" data-group="essays-android-draft-1" data-route="essays/android/draft-1/mattias-lorin" data-context-title="Android · Draft 1" data-pdf="reviews/essays/android/draft-1/essay.pdf" data-pdf-name="essay.pdf" role="tabpanel" aria-labelledby="tab-essays-android-draft-1-mattias-lorin" hidden>
+<div class="doc-head">
+<div class="doc-head-top">
+<div>
+<p class="doc-kicker">Android · Draft 1 · Document 02</p>
+<h2>Peer review by Mattias Lorin</h2>
+</div>
+<div class="review-status" aria-live="polite" aria-label="0 of 10 questions handled"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span class="review-status-label">0 / 10 handled</span></div>
+</div>
+<div class="doc-meta">
+<code>mattias-lorin.txt</code><span>10 questions</span><span>~799 words</span>
+</div>
+<p class="doc-note">Review of the Android essay.</p>
+</div>
+<div class="doc-summary">
+<p class="summary-label">Reviewer’s summary</p>
+<p class="summary-text">Looks good, promising. Well structured. Figure a bit unreadable. More peer reviewed references and non google/independent sources.</p>
+</div>
+<section class="section" id="essays-android-draft-1-mattias-lorin-instructions" data-title="Instructions">
+<div class="callout">
+<p class="callout-label">Instructions for the reviewer</p>
+<ul>
+<li>Skim read the assigned report</li>
+<li>Consider the criteria &amp; questions below</li>
+<li>Write constructive assessment and feedback for each question, e.g. what is good, what is missing / hard to understand, what can be improved.</li>
+</ul>
+<p class="callout-note">Note: The relevant grading criteria is given within []</p>
+</div>
+</section>
+<section class="section" id="essays-android-draft-1-mattias-lorin-overall" data-title="Overall">
+<div class="section-head">
+<h2>Overall</h2>
+<span class="section-range">Q1–2</span>
+</div>
+<article class="qa" id="essays-android-draft-1-mattias-lorin-q1" data-q="1" data-search="how well is the ieee template used; 2 columns, correct formatting (layout and fonts) of page, title, author list, abstract, keywords, headings, paragraphs, reference notation etc.? for example, do all table and figures have a number and a legend text, and are referenced in the text. are references to literature referred to by [n] in the text? [form - format &amp; language, scientific references] the format is used and followed. figure is numbered and has a description, it is not referenced in text.">
+<div class="qa-q">
+<span class="num">01</span>
+<h3>How well is the IEEE template used; 2 columns, correct formatting (layout and fonts) of page, title, author list, abstract, keywords, headings, paragraphs, reference notation etc.? For example, do all table and figures have a number and a legend text, and are referenced in the text. Are references to literature referred to by [n] in the text? [Form - format &amp; language, scientific references]</h3>
+<button class="qa-hint" type="button" aria-pressed="false" aria-label="Mark question 1 as handled">Click to complete</button>
+</div>
+<div class="qa-a">
+<p>The format is used and followed. Figure is numbered and has a description, it is not referenced in text.</p>
+</div>
+</article>
+<article class="qa" id="essays-android-draft-1-mattias-lorin-q2" data-q="2" data-search="does the report contain, at least an outline of all parts? what parts are missing, are especially good/weak?
+- title and authors including group name
+- abstract
+- introduction (incl oss and business ecosystem description with figure)
+- business aspects (skeleton draft only! of business and revenue model incl customer segments, value proposition and channels)
+- legal aspects (an initial list of involved oss licences and peer-reviewed references)
+- ethical aspects (an initial list of peer-reviewed references)
+- references
+- [for 2-person essays] contribution statement that conveys who has done what and how many hour each person has worked on the assignment all parts needed from draft 1 are included, ethical aspects does not have an initial list but was not needed. also marked as todo. skeleton draft has lots of bulleted lists.">
+<div class="qa-q">
+<span class="num">02</span>
+<h3>Does the report contain, at least an outline of all parts? What parts are missing, are especially good/weak?<br><span class="bullet">•</span>Title and authors including group name<br><span class="bullet">•</span>Abstract<br><span class="bullet">•</span>Introduction (incl OSS and business ecosystem description with figure)<br><span class="bullet">•</span>Business aspects (skeleton draft ONLY! of business and revenue model incl customer segments, value proposition and channels)<br><span class="bullet">•</span>Legal aspects (an initial list of involved OSS licences and peer-reviewed references)<br><span class="bullet">•</span>Ethical aspects (an initial list of peer-reviewed references)<br><span class="bullet">•</span>References<br><span class="bullet">•</span>[For 2-person essays] Contribution statement that conveys who has done what and how many hour each person has worked on the assignment</h3>
+<button class="qa-hint" type="button" aria-pressed="false" aria-label="Mark question 2 as handled">Click to complete</button>
+</div>
+<div class="qa-a">
+<p>All parts needed from draft 1 are included, Ethical Aspects does not have an initial list but was not needed. Also marked as todo. Skeleton draft has lots of bulleted lists.</p>
+</div>
+</article>
+</section>
+<section class="section" id="essays-android-draft-1-mattias-lorin-section-1-introduction-and-ecosystem-full-draft" data-title="SECTION 1 - Introduction and Ecosystem - Full draft">
+<div class="section-head">
+<h2>SECTION 1 - Introduction and Ecosystem - Full draft</h2>
+<span class="section-range">Q3–6</span>
+</div>
+<article class="qa" id="essays-android-draft-1-mattias-lorin-q3" data-q="3" data-search="which territory and niche are used in the opening paragraph? how well does the territory connect to the intended reader? how well does the niche introduce the main topic of the essay? can you grasp what the essay is about by just reading the opening paragraph - how come / why not? [form - structure &amp; flow] territory: smartphones niche: operating system android territory is something we are all apart of and android is a big player. the opening paragraph however does not make it clear the essay will be investigating oss, business, legal and ethics.">
+<div class="qa-q">
+<span class="num">03</span>
+<h3>Which territory and niche are used in the opening paragraph? How well does the territory connect to the intended reader? How well does the niche introduce the main topic of the essay? Can you grasp what the essay is about by just reading the opening paragraph - how come / why not? [Form - structure &amp; flow]</h3>
+<button class="qa-hint" type="button" aria-pressed="false" aria-label="Mark question 3 as handled">Click to complete</button>
+</div>
+<div class="qa-a">
+<p>Territory: Smartphones Niche: Operating system Android Territory is something we are all apart of and Android is a big player. The opening paragraph however does not make it clear the essay will be investigating oss, business, legal and ethics.</p>
+</div>
+</article>
+<article class="qa" id="essays-android-draft-1-mattias-lorin-q4" data-q="4" data-search="consider the description of the analysed system/service in the introduction. does the text help the reader grasp the purpose and context of the system/service, or do you need to google? [content - oss &amp; ecosystem] the reader is assumed to have prior knowledge of the system. some concepts should probably be more properly explained.">
+<div class="qa-q">
+<span class="num">04</span>
+<h3>Consider the description of the analysed system/service in the Introduction. Does the text help the reader grasp the purpose and context of the system/service, or do you need to google? [Content - OSS &amp; Ecosystem]</h3>
+<button class="qa-hint" type="button" aria-pressed="false" aria-label="Mark question 4 as handled">Click to complete</button>
+</div>
+<div class="qa-a">
+<p>The reader is assumed to have prior knowledge of the system. Some concepts should probably be more properly explained.</p>
+</div>
+</article>
+<article class="qa" id="essays-android-draft-1-mattias-lorin-q5" data-q="5" data-search="is a distinct system/service analysed and described in relationship to the company behind the system/service? for example, gmail vs the company google, or the spotify service vs. spotify the company behind the service. companies should be described as actors in the business ecosystem around the system/service. [content - oss &amp; ecosystem] yes we are focused on android and not google behind it.">
+<div class="qa-q">
+<span class="num">05</span>
+<h3>Is a distinct system/service analysed and described in relationship to the company behind the system/service? For example, Gmail vs the company Google, or the Spotify service vs. Spotify the company behind the service. Companies should be described as actors in the business ecosystem around the system/service. [Content - OSS &amp; ecosystem]</h3>
+<button class="qa-hint" type="button" aria-pressed="false" aria-label="Mark question 5 as handled">Click to complete</button>
+</div>
+<div class="qa-a">
+<p>Yes we are focused on Android and not Google behind it.</p>
+</div>
+</article>
+<article class="qa" id="essays-android-draft-1-mattias-lorin-q6" data-q="6" data-search="consider the description of the open source software (oss) used and the business ecosystem context. how well does the description and the figure convey an understandable overview of all the main actors of the business ecosystem?  (the focus should be on the business and organisational actors, rather than on technical details and interfaces.) [content - oss &amp; ecosystem.] figure includes relevant actors however it is badly readable even in the appendix you need to zoom in extra. small text and high number of connections. some nodes focus on software/technical details.">
+<div class="qa-q">
+<span class="num">06</span>
+<h3>Consider the description of the Open source software (OSS) used and the business ecosystem context. How well does the description and the figure convey an understandable overview of all the main actors of the business ecosystem?  (The focus should be on the business and organisational actors, rather than on technical details and interfaces.) [Content - OSS &amp; Ecosystem.]</h3>
+<button class="qa-hint" type="button" aria-pressed="false" aria-label="Mark question 6 as handled">Click to complete</button>
+</div>
+<div class="qa-a">
+<p>Figure includes relevant actors however it is badly readable even in the appendix you need to zoom in extra. Small text and high number of connections. Some nodes focus on software/technical details.</p>
+</div>
+</article>
+</section>
+<section class="section" id="essays-android-draft-1-mattias-lorin-section-2-business-aspects-skeleton-draft-only" data-title="SECTION 2 - Business Aspects – skeleton draft (only!)">
+<div class="section-head">
+<h2>SECTION 2 - Business Aspects – skeleton draft (only!)</h2>
+<span class="section-range">Q7–7</span>
+</div>
+<article class="qa" id="essays-android-draft-1-mattias-lorin-q7" data-q="7" data-search="is the (future) structure of the section conveyed, i.e. paragraphs and topics of these, without containing full (flowing) text? are the main aspects of the business and revenue model covered, i.e. customer segments, value proposition, and channels? what is missing? (a skeleton draft enables quickly scanning and providing feedback on the structure and content.) [content – business] nice skeleton draft with many bullet points, small overlap in customer/consumers. revenue should probably be separated by direct/indirect as some points are through google&#x27;s broader ecosystem. authors have some unfinished placeholders that will be resolved in future drafts.">
+<div class="qa-q">
+<span class="num">07</span>
+<h3>Is the (future) structure of the section conveyed, i.e. paragraphs and topics of these, without containing full (flowing) text? Are the main aspects of the business and revenue model covered, i.e. customer segments, value proposition, and channels? What is missing? (A skeleton draft enables quickly scanning and providing feedback on the structure and content.) [Content – Business]</h3>
+<button class="qa-hint" type="button" aria-pressed="false" aria-label="Mark question 7 as handled">Click to complete</button>
+</div>
+<div class="qa-a">
+<p>Nice skeleton draft with many bullet points, small overlap in customer/consumers. Revenue should probably be separated by direct/indirect as some points are through Google&#x27;s broader ecosystem. Authors have some unfinished placeholders that will be resolved in future drafts.</p>
+</div>
+</article>
+</section>
+<section class="section" id="essays-android-draft-1-mattias-lorin-references" data-title="References">
+<div class="section-head">
+<h2>References</h2>
+<span class="section-range">Q8–10</span>
+</div>
+<article class="qa" id="essays-android-draft-1-mattias-lorin-q8" data-q="8" data-search="for each of the content areas (oss&amp;eco, business, legal, ethical, how many and what type of references are included, peer-reviewed and/or others? at least one per content area? [form - scientific references] 1 peer-reviewed reference. currently 2 references per area.">
+<div class="qa-q">
+<span class="num">08</span>
+<h3>For each of the content areas (OSS&amp;Eco, Business, Legal, Ethical, how many and what type of references are included, peer-reviewed and/or others? At least one per content area? [Form - scientific references]</h3>
+<button class="qa-hint" type="button" aria-pressed="false" aria-label="Mark question 8 as handled">Click to complete</button>
+</div>
+<div class="qa-a">
+<p>1 Peer-reviewed reference. Currently 2 references per area.</p>
+</div>
+</article>
+<article class="qa" id="essays-android-draft-1-mattias-lorin-q9" data-q="9" data-search="read the reference list and assess the trustworthiness of the references used. is this possible without accessing any links/urls - why / why not? in particular, consider what information is provided regarding publication forum in the reference list. [form - scientific references] its possible to assess trustworthiness because most references identify org/authors. google references are appropriate when describing their policies/licenses/fees. but should probably not be used to analyse their business practices.">
+<div class="qa-q">
+<span class="num">09</span>
+<h3>Read the reference list and assess the trustworthiness of the references used. Is this possible without accessing any links/URLS - why / why not? In particular, consider what information is provided regarding publication forum in the reference list. [Form - scientific references]</h3>
+<button class="qa-hint" type="button" aria-pressed="false" aria-label="Mark question 9 as handled">Click to complete</button>
+</div>
+<div class="qa-a">
+<p>Its possible to assess trustworthiness because most references identify org/authors. Google references are appropriate when describing their policies/licenses/fees. But should probably not be used to analyse their business practices.</p>
+</div>
+</article>
+<article class="qa" id="essays-android-draft-1-mattias-lorin-q10" data-q="10" data-search="consider the references given with urls. how many of these are correctly denoted and require a url in the reference list? which references can be denoted without a url, by providing information on its publication forum instead, such as journal, conference, newspaper etc.? [form - scientific references] all are correctly denoted. ref 3 uses academic info instead properly.">
+<div class="qa-q">
+<span class="num">10</span>
+<h3>Consider the references given with URLs. How many of these are correctly denoted and require a URL in the reference list? Which references can be denoted without a URL, by providing information on its publication forum instead, such as journal, conference, newspaper etc.? [Form - scientific references]</h3>
+<button class="qa-hint" type="button" aria-pressed="false" aria-label="Mark question 10 as handled">Click to complete</button>
+</div>
+<div class="qa-a">
+<p>All are correctly denoted. ref 3 uses academic info instead properly.</p>
+</div>
+</article>
+</section>
+</section>
   </main>
 </div>
 
 <footer class="foot">
   <div class="wrap">
-    <p>Source files: <code>reviews/draft-1/aksel-sjögärd.txt</code> · <code>reviews/draft-1/alexander-sörensen-ristinmaa.txt</code> · <code>reviews/draft-1/johannes-persson.txt</code> · <code>reviews/draft-1/maxwell-kav.txt</code> · <code>reviews/draft-1/valdemar-rasmusson.txt</code> · <code>reviews/draft-1/viktor-lindström.txt</code>.<br>
-    Compiled 18 November 2026. <kbd>/</kbd> to search, <kbd>Esc</kbd> to clear.</p>
+    <p>Source files: <code>reviews/project/draft-1/aksel-sjögärd.txt</code> · <code>reviews/project/draft-1/alexander-sörensen-ristinmaa.txt</code> · <code>reviews/project/draft-1/johannes-persson.txt</code> · <code>reviews/project/draft-1/maxwell-kav.txt</code> · <code>reviews/project/draft-1/valdemar-rasmusson.txt</code> · <code>reviews/project/draft-1/viktor-lindström.txt</code> · <code>reviews/essays/android/draft-1/annie-predel.txt</code> · <code>reviews/essays/android/draft-1/mattias-lorin.txt</code>.<br>
+    Compiled 8 December 2026. <kbd>/</kbd> to search, <kbd>Esc</kbd> to clear.</p>
   </div>
 </footer>
 
@@ -1692,7 +2052,11 @@ body.split-view .pdf-pane{
 <script>
 const tabs = Array.from(document.querySelectorAll('.doc-tab'));
 const docs = Array.from(document.querySelectorAll('.doc'));
-const roundButtons = Array.from(document.querySelectorAll('.round-btn'));
+const collectionButtons = Array.from(document.querySelectorAll('.collection-tab'));
+const sectionPicker = document.querySelector('.section-picker');
+const sectionButtons = Array.from(document.querySelectorAll('.section-option'));
+const draftButtons = Array.from(document.querySelectorAll('.draft-option'));
+const draftGroups = Array.from(document.querySelectorAll('.draft-options'));
 const tocLists = Array.from(document.querySelectorAll('.toc-list'));
 const search = document.getElementById('search');
 const resultCount = document.getElementById('resultCount');
@@ -1756,7 +2120,7 @@ function updatePdf() {
       pdfFrame.src = pdf + "#view=FitH";
     }
     if (pdfName) pdfName.textContent = doc.dataset.pdfName || "Draft PDF";
-    if (pdfKicker) pdfKicker.textContent = (doc.dataset.roundTitle ? doc.dataset.roundTitle + " · " : "") + "source document";
+    if (pdfKicker) pdfKicker.textContent = (doc.dataset.contextTitle ? doc.dataset.contextTitle + " · " : "") + "source document";
     if (pdfOpen) {
       pdfOpen.href = pdf;
       pdfOpen.hidden = false;
@@ -1784,14 +2148,14 @@ function updateRoundProgress() {
   if (!roundProgress) return;
   const doc = activeDoc();
   if (!doc) return;
-  const roundDocs = docs.filter(item => item.dataset.round === doc.dataset.round);
+  const roundDocs = docs.filter(item => item.dataset.group === doc.dataset.group);
   const done = roundDocs.filter(item => item.classList.contains("is-complete")).length;
   roundProgress.textContent = done + " / " + roundDocs.length + " complete";
   roundProgress.classList.toggle("all-done", roundDocs.length > 0 && done === roundDocs.length);
 }
 
-function isRoundComplete(round) {
-  const roundDocs = docs.filter(item => item.dataset.round === round);
+function isRoundComplete(group) {
+  const roundDocs = docs.filter(item => item.dataset.group === group);
   return roundDocs.length > 0 && roundDocs.every(item => item.classList.contains("is-complete"));
 }
 
@@ -1946,14 +2310,29 @@ function setView(mode) {
 function setActiveDoc(slug, { scroll = false } = {}) {
   const doc = docs.find(item => item.dataset.doc === slug) || docs[0];
   if (!doc) return;
-  const round = doc.dataset.round;
+  const group = doc.dataset.group;
+  const collection = doc.dataset.collection;
+  const section = doc.dataset.section;
 
   tabs.forEach(tab => {
-    tab.hidden = tab.dataset.round !== round;
+    tab.hidden = tab.dataset.group !== group;
     tab.setAttribute('aria-selected', String(tab.dataset.target === doc.dataset.doc));
   });
-  roundButtons.forEach(button => {
-    button.setAttribute('aria-pressed', String(button.dataset.round === round));
+  collectionButtons.forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.collection === collection));
+  });
+  if (sectionPicker) {
+    sectionPicker.hidden = collection !== "essays";
+  }
+  sectionButtons.forEach(button => {
+    button.hidden = button.dataset.collection !== collection;
+    button.setAttribute('aria-pressed', String(button.dataset.collection === collection && button.dataset.section === section));
+  });
+  draftGroups.forEach(groupEl => {
+    groupEl.hidden = !(groupEl.dataset.collection === collection && groupEl.dataset.section === section);
+  });
+  draftButtons.forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.group === group));
   });
   docs.forEach(item => { item.hidden = item !== doc; });
   tocLists.forEach(list => { list.hidden = list.dataset.doc !== doc.dataset.doc; });
@@ -1964,7 +2343,7 @@ function setActiveDoc(slug, { scroll = false } = {}) {
   applySearch();
   if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
   updateActiveSection();
-  try { history.replaceState(null, '', '#' + doc.dataset.doc); } catch (e) {}
+  try { history.replaceState(null, '', '#' + doc.dataset.route); } catch (e) {}
 }
 
 function updateActiveSection() {
@@ -1989,10 +2368,24 @@ tabs.forEach(tab => {
   tab.addEventListener('click', () => setActiveDoc(tab.dataset.target, { scroll: true }));
 });
 
-roundButtons.forEach(button => {
+collectionButtons.forEach(button => {
   button.addEventListener('click', () => {
-    const first = tabs.find(tab => tab.dataset.round === button.dataset.round);
-    if (first) setActiveDoc(first.dataset.target, { scroll: true });
+    const first = docs.find(item => item.dataset.collection === button.dataset.collection);
+    if (first) setActiveDoc(first.dataset.doc, { scroll: true });
+  });
+});
+
+sectionButtons.forEach(button => {
+  button.addEventListener('click', () => {
+    const first = docs.find(item => item.dataset.collection === button.dataset.collection && item.dataset.section === button.dataset.section);
+    if (first) setActiveDoc(first.dataset.doc, { scroll: true });
+  });
+});
+
+draftButtons.forEach(button => {
+  button.addEventListener('click', () => {
+    const first = docs.find(item => item.dataset.group === button.dataset.group);
+    if (first) setActiveDoc(first.dataset.doc, { scroll: true });
   });
 });
 
@@ -2014,7 +2407,7 @@ docs.forEach(doc => {
       const key = questionKey(doc.dataset.doc, card.dataset.q);
       const marking = !handled[key];
       const wasDocComplete = doc.classList.contains("is-complete");
-      const wasRoundComplete = isRoundComplete(doc.dataset.round);
+      const wasRoundComplete = isRoundComplete(doc.dataset.group);
 
       if (marking) handled[key] = true;
       else delete handled[key];
@@ -2023,7 +2416,7 @@ docs.forEach(doc => {
 
       if (marking && !reduceMotion) {
         const justCompleted = doc.classList.contains("is-complete") && !wasDocComplete;
-        const roundJustCompleted = justCompleted && isRoundComplete(doc.dataset.round) && !wasRoundComplete;
+        const roundJustCompleted = justCompleted && isRoundComplete(doc.dataset.group) && !wasRoundComplete;
 
         card.classList.remove("just-completed");
         void card.offsetWidth;
@@ -2051,6 +2444,15 @@ docs.forEach(doc => {
       }
     });
   });
+});
+
+window.addEventListener("hashchange", () => {
+  let route = (location.hash || "").replace("#", "");
+  try { route = decodeURIComponent(route); } catch (e) {}
+  const doc = docs.find(item => item.dataset.route === route) || docs.find(item => item.dataset.doc === route);
+  if (!doc) return;
+  const current = activeDoc();
+  if (!current || current.dataset.doc !== doc.dataset.doc) setActiveDoc(doc.dataset.doc);
 });
 
 window.addEventListener("storage", event => {
@@ -2104,9 +2506,11 @@ window.addEventListener('resize', onScroll);
 toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 document.querySelector('.print-btn').addEventListener('click', () => window.print());
 
-const initial = (location.hash || '').replace('#', '');
-const initialTab = tabs.find(tab => tab.dataset.target === initial);
-setActiveDoc(initialTab ? initial : tabs[0].dataset.target);
+const rawInitial = (location.hash || '').replace('#', '');
+let initial = rawInitial;
+try { initial = decodeURIComponent(rawInitial); } catch (e) {}
+const initialDoc = docs.find(doc => doc.dataset.route === initial) || docs.find(doc => doc.dataset.doc === initial);
+setActiveDoc(initialDoc ? initialDoc.dataset.doc : docs[0].dataset.doc);
 applyHandled();
 syncView();
 onScroll();
